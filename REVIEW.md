@@ -11,7 +11,7 @@ Something changes for everyone who has the plugins installed.
 
 ## Medium
 
-A skill is added, or an existing skill changes what it tells the agent to do.
+A new skill, or an existing skill that changes what it tells the agent to do.
 
 - A new skill or plugin.
 - A change of rules inside an existing skill.
