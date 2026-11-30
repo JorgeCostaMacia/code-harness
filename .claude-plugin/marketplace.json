@@ -1,0 +1,86 @@
+{
+  "name": "jorgecostamacia-code-skills",
+  "owner": {
+    "name": "Jorge Costa Maciá"
+  },
+  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging) and their .NET realizations, asynchronous messaging, and Node.js with pnpm and Astro.",
+  "plugins": [
+    {
+      "name": "principles",
+      "source": "./",
+      "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, and logging.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Jorge Costa Maciá",
+        "email": "costamaciajorge@gmail.com"
+      },
+      "license": "MIT",
+      "skills": [
+        "./.agents/skills/solid",
+        "./.agents/skills/clean-architecture",
+        "./.agents/skills/ddd",
+        "./.agents/skills/testing",
+        "./.agents/skills/logging"
+      ]
+    },
+    {
+      "name": "dotnet",
+      "source": "./",
+      "description": "The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Jorge Costa Maciá",
+        "email": "costamaciajorge@gmail.com"
+      },
+      "license": "MIT",
+      "skills": [
+        "./.agents/skills/build-dotnet",
+        "./.agents/skills/code-style-dotnet",
+        "./.agents/skills/clean-architecture-dotnet",
+        "./.agents/skills/ddd-dotnet",
+        "./.agents/skills/validation-dotnet",
+        "./.agents/skills/testing-dotnet",
+        "./.agents/skills/logging-dotnet",
+        "./.agents/skills/efcore-dotnet",
+        "./.agents/skills/efcore-postgres-dotnet"
+      ],
+      "dependencies": [
+        "principles"
+      ]
+    },
+    {
+      "name": "bus",
+      "source": "./",
+      "description": "Asynchronous messaging: the principles for any stack and broker, and their .NET realization with the JorgeCostaMacia.Bus family and its Kafka transport.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Jorge Costa Maciá",
+        "email": "costamaciajorge@gmail.com"
+      },
+      "license": "MIT",
+      "skills": [
+        "./.agents/skills/messaging",
+        "./.agents/skills/bus-dotnet",
+        "./.agents/skills/bus-kafka-dotnet"
+      ],
+      "dependencies": [
+        "dotnet"
+      ]
+    },
+    {
+      "name": "node",
+      "source": "./",
+      "description": "Node.js work: pnpm with supply-chain hardening (reviewed build scripts, minimum release age, no one-off downloads) and static websites built with Astro.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Jorge Costa Maciá",
+        "email": "costamaciajorge@gmail.com"
+      },
+      "license": "MIT",
+      "skills": [
+        "./.agents/skills/pnpm",
+        "./.agents/skills/astro"
+      ]
+    }
+  ]
+}
