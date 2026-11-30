@@ -74,7 +74,7 @@ Every Node repo formats with Prettier, a devDependency like any other, with the 
 ```
 
 - `printWidth: 120`, the same width as C#: Prettier's default is 80, and a framework that generates its own config (`ng new` sets 100) gets 120 instead.
-- `proseWrap: "never"` keeps the `code-style-md` skill's one paragraph per line in every `.md` of the repo. Prettier joins a hand-wrapped paragraph, and the check stops one coming back.
+- `proseWrap: "never"` keeps the `markdown` skill's one paragraph per line in every `.md` of the repo. Prettier joins a hand-wrapped paragraph, and the check stops one coming back.
 - A framework's own entries stay beside them: Astro's plugin and its `*.astro` parser override, Angular's `*.html` override.
 - `format` (`prettier --write .`) and `format:check` (`prettier --check .`) scripts; `format:check` runs in the CI gate. Put generated files (the build output, the lockfile) in `.prettierignore`.
 

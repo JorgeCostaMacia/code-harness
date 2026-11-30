@@ -19,7 +19,7 @@ description: >-
 
 # Static sites with Astro
 
-A static Astro site: the build makes HTML, CSS, JS and images once, and a web server serves them as plain files. No server code runs at runtime. The project chooses the server. This skill says what the server must do, not how to configure a given one. A site that needs a server at runtime (SSR, Actions, endpoints) is not this skill's. The toolchain is the `pnpm` skill's, tests the `testing` skill's and the docs `code-style-md`'s.
+A static Astro site: the build makes HTML, CSS, JS and images once, and a web server serves them as plain files. No server code runs at runtime. The project chooses the server. This skill says what the server must do, not how to configure a given one. A site that needs a server at runtime (SSR, Actions, endpoints) is not this skill's. The toolchain is the `pnpm` skill's, tests the `testing` skill's and the docs `markdown`'s.
 
 ## Starting a site
 
