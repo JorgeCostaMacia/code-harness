@@ -7,7 +7,7 @@ This repo is a Claude Code plugin marketplace. Every skill lives once in `.agent
 1. Decide whether it is generic or `-dotnet`: [docs/skills/kinds.md](docs/skills/kinds.md).
 2. Create `.agents/skills/<name>/SKILL.md`, with a `references/` folder if it needs one: [docs/skills/plugins.md](docs/skills/plugins.md).
 3. Write the frontmatter: [docs/skills/frontmatter.md](docs/skills/frontmatter.md).
-4. Add its path to the `skills` of the plugin of its topic in `.claude-plugin/marketplace.json`. Add its row to the README table of that plugin, with the same description as its frontmatter.
+4. Add its path to the `skills` of the plugin of its topic in `.claude-plugin/marketplace.json`. Add its row to the README table of that plugin: one short sentence that says when to use it.
 
 ## Check the marketplace
 
