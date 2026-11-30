@@ -5,7 +5,7 @@ This repo keeps two kinds of skill apart on purpose. A **generic** skill states 
 ## Rules
 
 - A generic skill never names a `-dotnet` skill or a .NET type. It names another generic skill only when it cannot be understood without it. Prefer to say where the answer comes from (the repo's `AGENTS.md`, its workflow), so each skill stands alone.
-- A `-dotnet` skill goes in the `dotnet` plugin, which depends on `principles`. Its installation then brings the principles that it builds on.
+- A `-dotnet` skill goes in the `dotnet` plugin, which depends on `principles`. Its installation then brings the principles that it builds on. The one exception is messaging: see the `bus` rule below.
 - A `-dotnet` skill with no generic counterpart (`efcore-dotnet`, `code-style-dotnet`, `build-dotnet`) can name other `-dotnet` skills.
 - The `bus` plugin holds the messaging principles and their .NET realization together, and depends on `dotnet`.
 - A library's README describes the library's mechanics (what a `JorgeCostaMacia.*` package does inside). A skill says how the code uses the library.
