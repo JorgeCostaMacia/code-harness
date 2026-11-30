@@ -1,6 +1,6 @@
 # Skill frontmatter
 
-Every `SKILL.md` starts with a YAML frontmatter that holds `name` and `description`. Nothing else: author, license and version are in the plugin entries of `.claude-plugin/marketplace.json`.
+Every `SKILL.md` starts with a YAML frontmatter that holds `name`, `description` and, only for a skill that changes things before it asks, `disable-model-invocation: true`. Nothing else: author, license and version are in the plugin entries of `.claude-plugin/marketplace.json`.
 
 ```markdown
 ---
@@ -18,7 +18,7 @@ description: >-
   - A skill that **describes how things are done** has its subject as name, a noun: `testing`, `ddd`, `messaging`. A family shares its prefix (`efcore-dotnet`, `efcore-postgres-dotnet`).
   - A stack realization adds the stack as a suffix: `testing-dotnet`.
   - A skill that **does something** when someone invokes it has its action as name, verb then object, as in agent-harness (`create-plan`).
-- **`description`** says what the skill does and when to use it, with the words that a user would say ("add a value object", "map this column"). The agent picks skills by this text alone, so a vague description is a skill that never runs. Keep it under about 1,500 characters, as a folded block (`>-`) wrapped like YAML.
+- **`description`** says what the skill does and when to use it, with the words that a user would say ("add a value object", "map this column"). The agent picks skills by this text alone, so a vague description is a skill that never runs. Keep it at 1,024 characters or fewer (the agentskills.io limit), as a folded block (`>-`) wrapped like YAML.
 - **`disable-model-invocation: true`** only for a skill whose first steps change things without a question to the person. Then only the person can start it. A skill that only states how something is done leaves the field out.
 
 ## Why
