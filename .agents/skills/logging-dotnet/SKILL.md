@@ -119,7 +119,7 @@ app.UseAuthorization();
 
 - **Forwarded headers come first** when the host is behind a proxy that terminates TLS (`JorgeCostaMacia.Http.ForwardedHeaders`). Then the request log records the client's address and scheme, not the proxy's.
 - **The request body goes only to a private log store**, like every payload (see `logging`). The HTTP logging library is expected to mask the `Authorization`, `Cookie` and `Set-Cookie` headers and every field marked for masking by default. A secret never reaches a line, in any store.
-- **A 500 returns only its code and the trace id**: never the exception's message or its stack trace. The exception goes to the log, where the trace id finds it.
+- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). The exception goes to the log.
 - This sample is the logging part of the pipeline. What the API's exposure adds (authentication by default, CORS, HSTS, a rate limiter) is in `clean-architecture-dotnet`.
 
 ### Bus hosts

@@ -12,8 +12,8 @@ description: >-
   the Add<Module>Context / Map<Module>…Context composition, use-case
   services that take primitives and return what the adapter sends, the host
   as composition only, the API's exposure stated in AGENTS.md and what it
-  adds (authentication, CORS, HSTS, rate limits), a 500 with only its code
-  and trace id, the published pieces in repositories of their own, the
+  adds (authentication, CORS, HSTS, rate limits), a 500 without the
+  exception's detail, the published pieces in repositories of their own, the
   internal Shared kernels, the reserved segments, and the composition test.
 ---
 
@@ -107,7 +107,7 @@ There is no single default. Each service's `AGENTS.md` states its API's exposure
 
 Two rules apply to every exposure:
 
-- **A 500 returns only its code and the trace id**, never the exception's message or its stack trace (see `logging-dotnet`).
+- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). See `logging-dotnet`.
 - **Input from outside the service's own boundary is validated for shape and size** (see `validation-dotnet`). A public webhook authenticates its sender (a signature or a token) before it reads the content. Between the service's own internal services, a pass-through without a boundary validator is allowed.
 
 ## Published and shared pieces
