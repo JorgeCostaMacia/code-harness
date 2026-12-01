@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JorgeCostaMacia/code-harness/main/assets/social-preview.png" width="100%" alt="code-harness" />
+</p>
+
 # code-harness
 
 Agent skills for how code is written, for AI coding agents. You install them as a Claude Code plugin marketplace ([agentskills.io](https://agentskills.io) standard).
