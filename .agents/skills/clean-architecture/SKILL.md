@@ -9,13 +9,13 @@ description: >-
   reviewing architecture, or answering "where does this go?" — in any backend
   language or framework. It encodes the four layers living inside each
   bounded context, the inward dependency rule, ports for genuinely external
-  capabilities, and the name mapping to Evans, Uncle Bob, Microsoft and
+  capabilities, and the name mapping to Evans, Martin, Microsoft and
   Jason Taylor. Packaging and concrete realization live in the stack skills.
 ---
 
 # Clean architecture (with hexagonal boundaries)
 
-Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Packaging and concrete realization (projects, DI wiring, file layout) belong to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
+Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Packaging and concrete realization (projects, DI wiring, file layout) belong to the stack skill. **A rule changes only by revision. If a rule does not fit the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## What each canon contributes
 
@@ -36,7 +36,7 @@ No single book describes this architecture — three do, each answering one ques
 | **Infrastructure** | adapters that touch the outside: persistence, external clients, IO. Mapping between persistence shape and domain lives here (the boundary owns its contract). | business logic, use-case orchestration |
 | **Presentation** | the delivery mechanisms — HTTP endpoints, bus consumers, CLI, jobs — **thin**: validate/convert input → call an Application service → return/publish. Mapping between transport contracts and domain lives here. | business logic of any kind |
 
-Layer names are the de-facto standard (and nearly Evans' own — see the name mapping below). Evans defines the Presentation layer as the layer that interprets commands from the outside: **"the external actor might sometimes be another computer system rather than a human user"**. So a bus consumer is this layer, exactly as a controller is.
+Layer names are the de-facto standard (and nearly Evans' own — see the name mapping below). Evans defines the Presentation layer as the layer that interprets commands from the outside. In his words, **"the external actor might sometimes be another computer system rather than a human user"**. So a bus consumer is this layer, exactly as a controller is.
 
 ## The dependency rule — [canon]
 
@@ -55,7 +55,7 @@ Concrete test: pick any file and read its imports. Every import should be from t
 
 The four layers live **inside** each bounded context — self-contained, including its Presentation slice (its endpoints, its consumers). **Layers belong to a context, never to "the application"**. An application is one or more bounded contexts behind an **entry point** (API, worker, console, scheduled job…). The entry point composes their public surfaces and the runtime pipeline, and holds no logic of its own.
 
-- Why canon-adjacent: Evans gives both ingredients (bounded contexts and the layered architecture), and Bob gives the rule. Layers repeated in each context are the natural result of the two, and the modular-monolith literature makes this explicit.
+- Why canon-adjacent: Evans gives both ingredients (bounded contexts and the layered architecture), and Martin gives the rule. Layers repeated in each context are the natural result of the two, and the modular-monolith literature makes this explicit.
 - A small app *is* one bounded context: same rule, the layers live inside it, keeping the context's logic separate from the bootstrap.
 - How contexts and layers map to projects, packages or folders is **packaging — the stack skill's decision**.
 
@@ -65,10 +65,10 @@ Contexts never reach into each other. For each pair, choose how they relate from
 
 - **Published Language** — the default between contexts. Each context publishes its messages (commands, events, their routes) as a **contract** of its own, released on its own and sharing the context's major. The other contexts integrate only through it. Consumers depend on the contract, never on the context's runtime.
 - **Shared Kernel** — the exception: the small part of the model two contexts agree to share and change together. Evans has two teams in mind. **[our convention]** Here it is inside **one system** — a common rule, conversion or value — because a copy in each context would drift.
-  - **Small and explicit**: only what more than one context genuinely needs; what belongs to one stays in it. Not a dumping ground for "utilities".
-  - **Changed with every user in mind**: a change to the kernel is a change to every context that uses it.
+  - **Small and explicit**: only what more than one context genuinely needs; what belongs to one stays in it. It is not a place to collect "utilities".
+  - **Changed with every consumer in mind**: a change to the kernel is a change to every context that uses it.
   - **Internal** — [our convention]: never published to outside consumers — they integrate through the Published Language.
-  - [our convention] Layered like any context (its rules in Domain, a shared adapter in Infrastructure) and split **one shared module per concern**, never one bag for everything.
+  - [our convention] It has layers like any context (its rules in Domain, a shared adapter in Infrastructure). Split it into **one shared module per concern**, never one module for everything.
 
 ## The hexagonal lens — [canon: Cockburn]
 
@@ -80,7 +80,7 @@ Hexagonal doesn't name layers — it splits the world into **inside** (your mode
 
 ### Ports in moderation — [our convention]
 
-Define a port **only where the inside genuinely needs an outside capability**: the clock, a third-party API, a notifier, storage without a full ORM. Do **not** wrap the frameworks that the stack declares as accepted core couplings in speculative indirection. A port around a library that you decided never to swap is cost without benefit (see `solid`: don't abstract for one implementation). Ports exist for *capabilities*, not for libraries you already married.
+Define a port **only where the inside genuinely needs an outside capability**: the clock, a third-party API, a notifier, storage without a full ORM. Do **not** wrap the frameworks that the stack declares as accepted core couplings in speculative indirection. A port around a library that you decided never to swap is cost without benefit (see `solid`: don't abstract for one implementation). Ports exist for *capabilities*, not for libraries that you chose to keep.
 
 ## One idea, three vocabularies — the name mapping
 
@@ -89,6 +89,6 @@ Clean, hexagonal and onion all enforce the same dependency rule with different w
 | Reference | Their names → these layers |
 | --- | --- |
 | **Evans** (Layered Architecture) | UI *(or Presentation)* / Application / Domain / Infrastructure — nearly identical; the closest match |
-| **Uncle Bob** (rings) | Entities → Domain · Use Cases → Application · Interface Adapters → Presentation + Infrastructure · Frameworks & Drivers → the entry point / composition |
+| **Martin** (Clean Architecture rings) | Entities → Domain · Use Cases → Application · Interface Adapters → Presentation + Infrastructure · Frameworks & Drivers → the entry point / composition |
 | **Microsoft** (eShopOnWeb) | ApplicationCore ≈ Domain + Application · Web ≈ entry point + Presentation |
 | **Jason Taylor** (template) | identical to these |

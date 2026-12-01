@@ -13,7 +13,7 @@ description: >-
 
 # Domain-Driven Design (tactical)
 
-Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
+Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **A rule changes only by revision. If a rule does not fit the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## Ubiquitous language — [canon]
 
@@ -25,7 +25,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 
 - Its **identity** defines an entity, not its attributes. It stays the same entity through every change of state. Two entities are the same when their identities are the same, whatever their other values.
 - The entity gets its identity once, and the identity never changes.
-- State changes through **behaviour that keeps the invariants** — not through setters that let a caller break them.
+- State changes through **behavior that keeps the invariants** — not through setters that let a caller break them.
 
 ## Aggregates — [canon]
 
@@ -37,7 +37,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 ## Creation & hydration — [canon: the Factory pattern]
 
 - **Creation goes through a factory** (`Create`…) that converts the input and **validates before returning** — an object cannot be *created* invalid. Factories are DDD's answer to guarded construction; Evans keeps a plain constructor for the simple cases. **[our convention]** Here it is *always* the factory, so every type has the same surface.
-- **Converting is not normalizing** — [our convention]: a factory converts the input to **the type's own representation** (a trimmed text, an instant in UTC, a date at the store's precision). That representation is what the type *is*, not a rule of the domain. The factory **never coerces** an invalid value into a valid one. A layer whose types represent the source's values as they came keeps every value as it came: there the conversion is a pass-through.
+- **Converting is not normalizing** — [our convention]: a factory converts the input to **the type's own representation**: for example, a trimmed text, an instant in UTC, or a date at the store's precision. That representation is what the type *is*, not a rule of the domain. The factory **never coerces** an invalid value into a valid one. A layer whose types represent the source's values as they came keeps every value as it came: there the conversion is a pass-through.
 - **Hydration is a separate path**: a plain constructor reserved for **reconstitution** — infrastructure (ORM, deserializer) restoring already-validated state. Evans makes a clear difference between creation and reconstitution, and only says that reconstitution handles a violated invariant *differently*. **[our convention]** Hydration is *recovery*, not *entry*, and does not validate again.
 
 ## Value objects — [canon]
@@ -64,29 +64,29 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 **Level 2 — use-case validity (preconditions) — [canon-adjacent]**
 
 - *"Is this correct object admissible **here, now**?"* Rules that need services or state: uniqueness against a store, referenced things existing, business-state conflicts. Not properties of the object — properties of the **system state at a moment** (the same email is valid today and a duplicate tomorrow).
-- **[our convention]** They live in **Application**, with injected dependencies, and reject with **domain errors** ("already exists"…). The canon puts them in a domain service (Vernon) or a Specification (Evans). We keep them in the use case, next to the load or insert that they guard. We extract a domain service only when the same check repeats. Where a data constraint backs the rule (a unique index), the application check gives the friendly error and the constraint gives the concurrency-proof guarantee.
-- The litmus test: **if the rule needs a service, it's level 2** — a type's validator must stay pure.
+- **[our convention]** They live in **Application**, with injected dependencies, and reject with **domain errors** ("already exists"…). The canon puts them in a domain service (Vernon) or a Specification (Evans). We keep them in the use case, next to the load or insert that they guard. We extract a domain service only when the same check repeats. Where a data constraint backs the rule (a unique index), the application check gives the friendly error and the constraint gives the concurrency-proof guarantee. A uniqueness rule is a reason for an index; any other index needs a measured plan.
+- The test: **if the rule needs a service, it is level 2**. A type's validator must stay pure.
 
 **How the rules are held — [our convention]**
 
 - Define each rule **once**, in the type's own **composable validator**. The factory calls it (level 1). Boundary validators (request, aggregate) **compose** the validators of their parts and return the **complete list of failures, per field, in one pass**. Nothing invalid goes past the boundary, and errors never arrive one construction at a time.
-- **[our convention] A content rule lives once, in the layer that owns the content.** In a pipeline of layers — a landing layer, a standardizing layer, a store — the standardizing layer holds the content rules. A landing layer validates only what its own infrastructure needs (the identity, its own metadata) and keeps the content as it came. The two-level table says what *kind* of rule something is; this says *which layer* holds it.
+- **[our convention] A content rule lives once, in the layer that owns the content.** In a pipeline of layers (a landing layer, a standardizing layer, a store), the standardizing layer holds the content rules. A landing layer validates only what its own infrastructure needs (the identity, its own metadata) and keeps the content as it came. The two-level table says what *kind* of rule something is; this says *which layer* holds it.
 - Multiple checkpoints, one source of rules — defense in depth, not duplication. *How* rules compose (declared constraints with collected violations, external composable validators…) is the **stack skill's decision**. Judge designs against these principles, not against a particular mechanism.
 
 ## Data access — [canon: the repository role]
 
 - **Each aggregate has its own data accessor**: one dedicated access point for each aggregate, **internal to its module**. No module reaches into the storage of another aggregate, and no shared god-context shows every table to everyone. That boundary is what the repository pattern actually protects.
-- *What the accessor is* — a repository class (port in Domain, adapter in Infrastructure) or a narrow per-aggregate ORM context — is the **stack skill's decision**.
+- The **stack skill decides** what the accessor is: a repository class (port in Domain, adapter in Infrastructure), or a narrow per-aggregate ORM context.
 
 ## Domain events — [canon]
 
 - Named **past tense**, after the business fact: `<X>Created`, `<X>Loaded`, `<X>Deleted`. An event states something that **already happened** — subscribers react, they can't veto.
-- Microsoft's microservices guidance separates **domain events** (inside the model) from **integration events** (the contract that crosses contexts), with an explicit mapping between the two. Vernon instead publishes the domain event itself through messaging, as part of the context's published language, and lets each consumer translate on its own side. **[our convention, with Vernon]** The context's published events *are* its domain events. The root raises the event that its contract declares, so the model announces exactly what the outside sees. There is no second type, no mapping, and no in-process dispatcher that only copies fields. A separate internal event earns its place only when the model needs to raise something it does not publish, or the two shapes diverge.
+- Microsoft's microservices guidance separates **domain events** (inside the model) from **integration events** (the contract that crosses contexts), with an explicit mapping between the two. Vernon instead publishes the domain event itself through messaging, as part of the context's published language, and lets each consumer translate on its own side. **[our convention, with Vernon]** The context's published events *are* its domain events. The root raises the event that its contract declares, so the model announces exactly what the outside sees. There is no second type, no mapping, and no in-process dispatcher that only copies fields. A separate internal event is justified only when the model needs to raise something it does not publish, or the two shapes diverge.
 - Collection/dispatch mechanics (how aggregates accumulate events, when they're published) → the stack skill.
 
 ## Domain errors — [canon-adjacent]
 
-- A domain error states a **business problem**: not found, already exists, rule violated. It **has a type and a fixed code that identifies it**, so you can trace its occurrences across logs and API responses, whatever the message text.
+- A domain error states a **business problem**: not found, already exists, rule violated. It **has a type and a fixed code that identifies it**. With them, you can trace its occurrences across logs and API responses, whatever the message text.
 - Infrastructure failures (timeouts, connectivity) are **not** domain errors. They surface separately, and resilience policy (retries, redelivery) handles them. A retry of a business error is useless.
 - *How* errors travel — an exception family per concept, a Result/Either type, error returns — is the **stack skill's decision**.
 

@@ -1,6 +1,6 @@
 # Review levels
 
-How hard a pull request in this repo is to review. The highest level that any criterion reaches is the level of the pull request.
+How hard a pull request in this repository is to review. The highest level that any criterion reaches is the level of the pull request.
 
 ## High
 
@@ -22,4 +22,4 @@ A new skill, or an existing skill that changes what it tells the agent to do.
 Nothing changes in what an agent does.
 
 - Wording, examples, typos, links in a skill or a doc.
-- README or CONTRIBUTING.
+- README, CONTRIBUTING or assets.

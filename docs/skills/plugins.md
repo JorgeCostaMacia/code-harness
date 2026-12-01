@@ -1,6 +1,6 @@
 # Layout and plugins
 
-Every skill lives once in this repo. The marketplace groups the skills into a few plugins that a person installs by topic. Those plugins hold no files of their own: they only list the skills that they include.
+Every skill lives once in this repository. The marketplace groups the skills into a few plugins that a person installs by topic. Those plugins hold no files of their own: they only list the skills that they include.
 
 ## Layout
 

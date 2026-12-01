@@ -1,7 +1,7 @@
 ---
 name: code-style-dotnet
 description: >-
-  How C# is written — the house style every .NET repo enforces. Use when
+  How C# is written — the house style every .NET repository enforces. Use when
   writing, generating or reviewing any C# code: declarations, object
   creation, collections, braces, parameter and argument lists, naming,
   modifiers, null checks, comments, file encoding and line endings, or when
@@ -91,4 +91,4 @@ The `.editorconfig` turns these into build errors. This section states them only
 ## The gates
 
 - `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`, `AnalysisLevel latest`, `Nullable enable` — the build has **zero warnings**, and stays that way.
-- **No `NoWarn`, no `#pragma warning disable`.** Fix the warning, or change the rule for the whole repo in `.editorconfig` with a reason. Never silence it at one site.
+- **No `NoWarn`, no `#pragma warning disable`.** Fix the warning, or change the rule for the whole repository in `.editorconfig` with a reason. Never silence it at one site.
