@@ -123,4 +123,4 @@ ImmutableList<Type> exclude = ImmutableList.Create(typeof(ValidationException));
 
 ## Logging
 
-Handlers log one success line each; the bus pipeline logs failures, retries and parking — see `logging-dotnet`. Don't log in a handler what the pipeline already logs.
+Handlers log one success line each; the bus pipeline logs failures, retries and parking — see `logging-dotnet`. The payload is required on the lines of a failure, a retry and a parking, and recommended on the success line. The transports push the message `Body` into the log context of the whole delivery, so every line of a delivery carries it, the handler's success line included. A handler therefore never logs the payload itself. Don't log in a handler what the pipeline already logs.

@@ -115,7 +115,7 @@ app.UseAuthorization();
 
 ### Bus hosts
 
-The bus pipeline logs a failed message and its retry or parking. Its own lines already carry the message `Body`, because the bus's logger pushes it into the context. So a handler logs only its own success line, with its parameters and counts, and never the payload again. It lets an exception propagate: a second log of the exception in the handler would log one failure twice.
+The bus pipeline logs a failed message, its retry and its parking. The payload is required on those lines, and recommended on the success line (see `logging`). The bus transports push the message `Body` into the log context of the whole delivery, so every line of a delivery carries it: the pipeline's lines, and the handler's own success line too. A handler therefore never logs the payload itself. It logs only its own success line, with its parameters and counts. It lets an exception propagate: a second log of the exception in the handler would log one failure twice.
 
 ## Configuration
 

@@ -56,7 +56,7 @@ Mental test for Critical: *if the process is still serving after the line, it wa
 
 ## Observability over volume — [our convention]
 
-Asynchronous pipelines log **one Information line for each message they handle, with its payload**, on purpose. A slower consumer costs nothing visible. A lost trail costs the ability to trace a failed or parked message back to what it carried. **Retention and rotation** manage the disk, not higher levels or fewer lines. Change a minimum level per source in configuration — never by deleting log statements.
+Asynchronous pipelines log **one Information line for each message they handle**, with its identity, its correlation and its counts, on purpose. **The payload is required on the lines of a failure, a retry and a parking**: from those lines, someone traces a message back to what it carried, and inspects or replays it. **On the success line, the payload is recommended but optional.** It keeps the full trail; without it, the identity and the correlation still trace the message. A slower consumer costs nothing visible. A lost trail costs the ability to trace a message back to what it carried. **Retention and rotation** manage the disk, not higher levels or fewer lines. Change a minimum level per source in configuration — never by deleting log statements.
 
 ## Anti-patterns
 
