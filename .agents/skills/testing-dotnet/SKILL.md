@@ -47,7 +47,7 @@ xUnit1051 only sees calls written in a test method. A helper that calls the code
 ```csharp
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16").Build(); // the major that production runs
 
     public async ValueTask InitializeAsync()
     {

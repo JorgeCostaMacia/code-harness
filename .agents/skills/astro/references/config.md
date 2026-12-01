@@ -1,6 +1,6 @@
 # Configuration
 
-Set the URL shape and the style settings in the first commit. A change later touches every page and every link.
+Set the URL shape and the style settings in the first commit. A change later touches every page and every link. On a live site, a change of the URL shape (`site`, `trailingSlash`, `build.format`, a translated path) breaks the links that other sites and search engines hold: stop and ask the person before you make it, and say which URLs change.
 
 ## `astro.config`
 

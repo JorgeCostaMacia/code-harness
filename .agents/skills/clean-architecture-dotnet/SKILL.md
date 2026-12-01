@@ -78,7 +78,7 @@ public static class PedidosContext
 
 ## Application services
 
-A use case is one `internal sealed class <Module><UseCase>Service`, registered scoped, with one public entry point. It takes **primitives** (the values the adapter unpacked from its message or request), plus the correlation id and the consumers. Its last parameter is `CancellationToken cancellationToken = default`. It builds the aggregate through `Domain.<X>.Create(…)`, so every path validates the same way, and it works through the module's `DbContext`. It takes one `DateTime now = DateTime.UtcNow` at its start and **returns** what the adapter then sends or publishes (commands, events, the aggregate). It never receives the transport's object, and never sends or publishes itself.
+A use case is one `internal sealed class <Module><UseCase>Service`, registered scoped, with one public entry point. It takes **primitives** (the values the adapter unpacked from its message or request), plus the correlation id and the consumers. Its last parameter is `CancellationToken cancellationToken = default`. It builds the aggregate through `Domain.<X>.Create(…)`, so every path validates the same way, and it works through the module's `DbContext`. It reads the clock once, in a local `DateTime now = DateTime.UtcNow;` at its start, and **returns** what the adapter then sends or publishes (commands, events, the aggregate). It never receives the transport's object, and never sends or publishes itself.
 
 ## The host — composition only
 

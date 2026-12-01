@@ -35,7 +35,7 @@ A strict `style-src` blocks every `style="…"` attribute. The element then rend
 - Do not use `define:vars` on `<script>`: it makes the script `is:inline`, so Astro does not bundle it.
 - Do not use the `layout` prop of `<Image>` or `<Picture>`, or `image.layout` in the config: Astro writes `style="--fit: …; --pos: …"` on the image. Size images with `widths` or `densities` and your own CSS (see [assets.md](assets.md)).
 - Do not use Shiki for code blocks: it writes inline styles. If the site shows code, use Prism and its stylesheet.
-- Do not open `style-src-attr` to allow these attributes. Astro 7.1 can add attribute hashes, but a strict policy is the reason to have one.
+- Do not open `style-src-attr` to allow these attributes, not even with the `kind: 'attribute'` resources that Astro 7.1 adds (`'unsafe-hashes'`, `'unsafe-inline'`). A strict policy is the reason to have one.
 
 ## Scripts
 
