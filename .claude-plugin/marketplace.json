@@ -3,7 +3,7 @@
   "owner": {
     "name": "Jorge Costa Maciá"
   },
-  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and Node.js with pnpm and Astro.",
+  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and their Node.js realizations with Astro.",
   "plugins": [
     {
       "name": "principles",
@@ -70,7 +70,7 @@
     {
       "name": "node",
       "source": "./",
-      "description": "Node.js work: pnpm with supply-chain hardening (reviewed build scripts, minimum release age, no one-off downloads) and static websites built with Astro.",
+      "description": "The Node.js realization of the principles: the build with pnpm and supply-chain hardening, the TypeScript code style (Prettier, ESLint, strict types), testing with Vitest and Playwright, and Astro sites.",
       "version": "1.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
@@ -78,8 +78,13 @@
       },
       "license": "MIT",
       "skills": [
-        "./.agents/skills/pnpm",
+        "./.agents/skills/build-node",
+        "./.agents/skills/code-style-node",
+        "./.agents/skills/testing-node",
         "./.agents/skills/astro"
+      ],
+      "dependencies": [
+        "principles"
       ]
     }
   ]

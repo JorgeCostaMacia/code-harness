@@ -17,7 +17,7 @@ Read only the one that the task needs.
 | Doc | Read it when |
 | --- | --- |
 | [docs/skills/frontmatter.md](docs/skills/frontmatter.md) | You write or change a `SKILL.md` frontmatter: `name`, `description`, `disable-model-invocation`. |
-| [docs/skills/kinds.md](docs/skills/kinds.md) | You decide whether a skill is generic or `-dotnet`, its dependencies, and what it may name. |
+| [docs/skills/kinds.md](docs/skills/kinds.md) | You decide whether a skill is generic, a stack skill (`-dotnet`, `-node`) or a framework skill (`astro`), its dependencies, and what it may name. |
 | [docs/skills/plugins.md](docs/skills/plugins.md) | You add a skill, or change which plugin holds what. |
 | [docs/releases.md](docs/releases.md) | You cut a release or touch a plugin version. |
 

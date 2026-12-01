@@ -17,7 +17,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 | `principles` | Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging. |
 | `dotnet` | The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL. |
 | `bus` | The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport. |
-| `node` | Node.js work: pnpm with supply-chain hardening (reviewed build scripts, minimum release age, no one-off downloads) and static websites built with Astro. |
+| `node` | The Node.js realization of the principles: the build with pnpm and supply-chain hardening, the TypeScript code style (Prettier, ESLint, strict types), testing with Vitest and Playwright, and Astro sites. |
 
 ### Skills in `principles`
 
@@ -55,8 +55,10 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Skill | Use it when |
 | --- | --- |
-| [pnpm](.agents/skills/pnpm/SKILL.md) | You add, update or install Node.js packages, or set up a Node.js repo. |
-| [astro](.agents/skills/astro/SKILL.md) | You build or change a static website with Astro. |
+| [build-node](.agents/skills/build-node/SKILL.md) | You set up a Node.js repo, add, update or install its packages with pnpm, pin its Node version, or publish a package. |
+| [code-style-node](.agents/skills/code-style-node/SKILL.md) | You write TypeScript or JavaScript, or set up Prettier, ESLint, `tsconfig.json` or the type check of a Node.js repo. |
+| [testing-node](.agents/skills/testing-node/SKILL.md) | You write or review tests in a Node.js or TypeScript project: Vitest, Playwright, axe and the CI gates. |
+| [astro](.agents/skills/astro/SKILL.md) | You build or change a website with Astro: its components, content, styles, assets, languages, SEO or tests. |
 
 ## Install
 
