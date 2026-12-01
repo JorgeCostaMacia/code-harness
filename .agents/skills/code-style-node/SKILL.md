@@ -43,11 +43,11 @@ ESLint checks the code and sorts the imports. It never checks the layout. Config
 import js from '@eslint/js';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist/'] },
+  globalIgnores(['dist/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -61,7 +61,7 @@ export default defineConfig(
 );
 ```
 
-- `@eslint/js` recommended, then `typescript-eslint` recommended. A framework adds its plugin after them (`eslint-plugin-vue`, `angular-eslint`), and its generated folders to `ignores`; its skill says which.
+- `@eslint/js` recommended, then `typescript-eslint` recommended. A framework adds its plugin after them (`eslint-plugin-vue`, `angular-eslint`), and its generated folders to `globalIgnores`; its skill says which.
 - Where the project can afford it, use `tseslint.configs.recommendedTypeChecked` with `languageOptions.parserOptions.projectService: true`. The type-aware rules catch more, but each lint run first builds the project with TypeScript.
 - `eslint-plugin-simple-import-sort` sorts imports and exports. `eslint --fix` applies the order, so nobody sorts by hand.
 - `eslint-config-prettier` goes last. It only turns rules off: every rule that would fight Prettier over the layout.
@@ -74,6 +74,8 @@ export default defineConfig(
 - `tsconfig.json` has `strict: true`, plus the strictest flags: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `noUnusedLocals` and `noUnusedParameters`. When the framework has strict presets, extend the strictest one and add only the flags that it lacks. The framework's skill names the preset.
 - `verbatimModuleSyntax` makes a type import `import type`. A tool that strips types then never keeps a value import that only held types.
 - The type check runs in CI: `tsc --noEmit`, or the framework's own check when `tsc` cannot read the framework's files. It exits with an error code on a type error.
+- **Pin `typescript` to `^6`** while `typescript-eslint` or the framework's check needs the TypeScript API. TypeScript 7, the native compiler, ships no API, so those tools do not run on it yet. Move to 7 when they support it.
+- TypeScript 6 loads no global types by default (`types` is `[]`). In a Node project, set `"types": ["node"]` and add `@types/node`.
 - No `any`. Use `unknown` and narrow it.
 - A `// @ts-expect-error` carries its reason on the same line. Never write `// @ts-ignore`: it stays silent when the error goes away.
 

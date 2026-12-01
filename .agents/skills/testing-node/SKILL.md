@@ -18,7 +18,7 @@ The Node *how* of `testing` (load it for the *why*). Vitest runs the unit tests 
 
 ## The stack
 
-- **Vitest** for unit tests. It is the default test runner of Vite projects, and Angular 21 sets it up for new projects. A plain Node library uses it too.
+- **Vitest** for unit tests. It is the default test runner of Vite projects, and Angular 21 sets it up for new projects. A plain Node library uses it too. Vitest 5 needs `vite` as a devDependency: it is a peer dependency of Vitest, not a dependency.
 - **Playwright** for browser tests, with **`@axe-core/playwright`** for accessibility.
 
 ## Layout
