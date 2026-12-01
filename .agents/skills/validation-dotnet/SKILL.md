@@ -116,7 +116,7 @@ if (existing is not null)
 ```
 
 - Level-2 checks stay **in the use case**, usually next to the load or insert they guard. A "validator with a repository inside" doubles the query and blurs the vocabulary. The warning sign is a validator constructor that asks for a repository. If the same check repeats across use cases, extract a helper or domain service — not a FluentValidation validator.
-- Uniqueness gets the **double defense**: the application check gives the friendly domain error; the **unique index** gives the concurrency-proof guarantee. What its violation becomes depends on the write. The write is **idempotent** when a version travels with the data and a guard turns a second attempt into an update or a no-op. If the write is idempotent, a duplicate key is a race between two writers: let it propagate, and the retry resolves it (see `messaging`). If it is not idempotent, the duplicate is a business fact: translate it to the family's `<X>ExistException`. At an HTTP boundary, that is a 409. In a consumer, it is an exception that its retry policy excludes, since a repeat of the write cannot change the answer.
+- Uniqueness gets the **double defense**: the application check gives the friendly domain error; the **unique index** gives the concurrency-proof guarantee. What its violation becomes depends on the write. If the write is idempotent (see `messaging`), a duplicate key is a race between two writers: let it propagate, and the retry resolves it. If it is not idempotent, the duplicate is a business fact: translate it to the family's `<X>ExistException`. At an HTTP boundary, that is a 409. In a consumer, it is an exception that its retry policy excludes, since a repeat of the write cannot change the answer.
 
 ## Testing this model
 

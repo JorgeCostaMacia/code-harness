@@ -58,7 +58,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 **Level 1 — intrinsic validity (invariants): the type owns it — [canon]**
 
 - *"Is this object correct in itself?"* Rules answerable by looking only at the object's values — **pure**: no services, no IO.
-- Enforced by the **factory**: it runs the type's validator before returning — **nothing invalid escapes a factory**. (Instance-based validators may build-then-validate internally; the guarantee is at the factory boundary, not the micro-order inside it.) Being pure, the validator needs no injection.
+- Enforced by the **creation factory**: it runs the type's validator before returning — **nothing invalid escapes it**. A stack may add a conversion factory that does not validate, to build a whole from its parts and then validate the whole once. Its result is a part, not a created object: the whole's creation factory validates it. (Instance-based validators may build-then-validate internally; the guarantee is at the factory boundary, not the micro-order inside it.) Being pure, the validator needs no injection.
 - Structural, so it holds on **every** path — HTTP, bus, backfill — nobody has to remember it.
 
 **Level 2 — use-case validity (preconditions) — [canon-adjacent]**

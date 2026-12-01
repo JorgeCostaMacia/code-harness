@@ -39,7 +39,7 @@ entity
 ## Schemas and names
 
 - **One schema per bounded context**, never `public`: `ToTable("pedidos", "<schema>")`. Tables and columns in snake_case, constraints named (`pk_pedidos`).
-- The schema scripts are idempotent (`CREATE … IF NOT EXISTS`) and run in order: schema, tables, indexes, then `migrations/`. The migrations run by version and not by name (`6.9.0` before `6.10.0`), each an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` (see `efcore-dotnet`).
+- The schema scripts are idempotent (`CREATE … IF NOT EXISTS`): schema, tables, indexes, then `migrations/`, each migration an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`. The order and who runs them: `efcore-dotnet`.
 - **String columns are `text`.** Postgres stores `text` and `varchar(n)` the same way. A bound in the type is a rule that the store enforces, with a `22001` instead of the typed `ValidationException`. A change to the bound is an `ALTER`. The rule lives in the value object's validator, and there is no `HasMaxLength` on a Postgres mapping — with an explicit `text` it does nothing.
 
 ## Indexes
