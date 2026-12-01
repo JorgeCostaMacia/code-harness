@@ -52,7 +52,7 @@ Do not create `src/fetch.ts`: Astro 7 reserves that name (see [references/config
 
 - Before you add a polyfill or a library, check whether the browser does it already. A library that only imitates a platform feature is weight that each visitor downloads for nothing.
 - Use a UI framework component only where the page needs one, and hydrate only that island. Packages that run only at build time cost the visitor nothing.
-- For a small behaviour, write a custom element in the component's `<script>`. Astro bundles and hashes that script, so the CSP allows it. Pass server data through `data-*` attributes.
+- For a small behavior, write a custom element in the component's `<script>`. Astro bundles and hashes that script, so the CSP allows it. Pass server data through `data-*` attributes.
 - Do not use `<ClientRouter />`: Astro's CSP does not support it. Use CSS cross-document view transitions (`@view-transition { navigation: auto; }`).
 - When a component sits in boxes of different widths, switch its layout with container queries, not media queries. A media query sees the window, not the box.
 - The site works without JavaScript. Content and navigation are plain HTML. A script hides content only with a class that the script sets itself, so the content stays visible when the script does not run.

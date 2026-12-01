@@ -2,18 +2,19 @@
 name: build-dotnet
 description: >-
   How a .NET repository is built, versioned, packed and restored — the
-  house conventions on top of MSBuild and NuGet. Use when creating a repo or
-  a project, editing Directory.Build.props, Directory.Packages.props or a
-  .csproj, adding, bumping or updating a package, versioning a release,
-  packing or publishing a NuGet package, configuring nuget.config or a
-  private feed, or when a restore or a build fails on the audit gate. It
-  encodes: the three-tier Directory.Build.props, one VersionPrefix per repo
-  (a contracts or read-model repo shares the service's major and keeps its
-  own minor and patch), Central Package Management, a three-day minimum age
-  for third-party versions, the NuGet vulnerability audit as a build gate,
-  global.json, packing metadata for libraries, packages published only by
-  the release pipeline, exceptions to the wait and the audit only by the
-  person's decision, and a nuget.config that holds no credentials.
+  house conventions on top of MSBuild and NuGet. Use when creating a
+  repository or a project, editing Directory.Build.props,
+  Directory.Packages.props or a .csproj, adding, bumping or updating a
+  package, versioning a release, packing or publishing a NuGet package,
+  configuring nuget.config or a private feed, or when a restore or a build
+  fails on the audit gate. It encodes: the three-tier Directory.Build.props,
+  one VersionPrefix per repository (a contracts or read-model repository
+  shares the service's major and keeps its own minor and patch), Central
+  Package Management, a three-day minimum age for third-party versions, the
+  NuGet vulnerability audit as a build gate, global.json, packing metadata
+  for libraries, packages published only by the release pipeline,
+  exceptions to the wait and the audit only by the person's decision, and a
+  nuget.config that holds no credentials.
 ---
 
 # Building .NET repositories
@@ -23,11 +24,11 @@ The conventions every repository follows. This skill does not explain how MSBuil
 ## Directory.Build.props — three tiers
 
 - **Root** — what every project shares:
-  - the repo's identity (`Authors`, `Company`, `Copyright`, `RepositoryUrl`, `RepositoryType`) and the **`VersionPrefix`**;
+  - the repository's identity (`Authors`, `Company`, `Copyright`, `RepositoryUrl`, `RepositoryType`) and the **`VersionPrefix`**;
   - `TargetFramework`, `ImplicitUsings`, `Nullable`, `AnalysisLevel latest`, `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`;
   - `IsPackable false` by default — a project packs only by saying so;
   - the vulnerability audit (below).
-- **`src/`** — only where `src` packs (a library). It imports the root, then sets the package output: `GenerateDocumentationFile`, icon, readme, license, SourceLink (`Microsoft.SourceLink.GitHub`), symbols (`snupkg`), `Deterministic`, `ContinuousIntegrationBuild` on CI, and the files packed into every package. `GenerateDocumentationFile` is on for a library with outside consumers; a contracts repo turns it off on purpose (see `code-style-dotnet`).
+- **`src/`** — only where `src` packs (a library). It imports the root, then sets the package output: `GenerateDocumentationFile`, icon, readme, license, SourceLink (`Microsoft.SourceLink.GitHub`), symbols (`snupkg`), `Deterministic`, `ContinuousIntegrationBuild` on CI, and the files packed into every package. `GenerateDocumentationFile` is on for a library with outside consumers; a contracts repository turns it off on purpose (see `code-style-dotnet`).
 - **`test/`** — imports the root, then the test settings (see `testing-dotnet`).
 - Each lower tier starts with `<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />` — a `Directory.Build.props` does not inherit the one above on its own.
 - **A `.csproj` declares only what is its own**: references, and for a package its `Description` / `PackageTags`. The project inherits everything else: a property that a project repeats is a property that will drift.
@@ -35,16 +36,16 @@ The conventions every repository follows. This skill does not explain how MSBuil
 
 ## Versions
 
-- **One `VersionPrefix`, in the root props**, versions what the repo delivers — the service's image, or every package of a library at once (lockstep). No project sets `<Version>`: it would override the prefix.
-- **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. Its **major is the service's**: a new major moves both repositories together. Its minor and patch are its own, and move when the piece changes. A service repo never carries a second version inside it.
+- **One `VersionPrefix`, in the root props**, versions what the repository delivers — the service's image, or every package of a library at once (lockstep). No project sets `<Version>`: it would override the prefix.
+- **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. Its **major is the service's**: a new major moves both repositories together. Its minor and patch are its own, and move when the piece changes. A service repository never carries a second version inside it.
 - SemVer: a feature is a minor, anything a consumer cannot see (tests, docs, a dependency bump) a patch, a breaking change a major. Never publish a version to the feed twice.
 - **Only the release pipeline publishes.** A version reaches the feed only through the repository's release pipeline in CI. Never push a package to a feed (`dotnet nuget push`). If the person asks for a push, point them to the release pipeline.
 
 ## Central Package Management
 
 - `Directory.Packages.props` with `ManagePackageVersionsCentrally=true`: every version — third-party, the house libraries, the contracts — is a `<PackageVersion>` there, **alphabetical**. A `.csproj` references packages **without** a version.
-- Projects inside the repo reference each other with `ProjectReference`, never through CPM.
-- Keep the house libraries' versions in step across repos; the audit catches a stale transitive dependency, not a reviewer.
+- Projects inside the repository reference each other with `ProjectReference`, never through CPM.
+- Keep the house libraries' versions in step across repositories; the audit catches a stale transitive dependency, not a reviewer.
 
 ## Updating packages — a minimum release age
 
@@ -70,7 +71,7 @@ At the root, it selects the test runner: `{ "test": { "runner": "Microsoft.Testi
 
 ## Feeds
 
-- **Every repo carries a `nuget.config` at its root**, and it always starts from the same base: `<clear />`, then `nuget.org` mapped to everything:
+- **Every repository carries a `nuget.config` at its root**, and it always starts from the same base: `<clear />`, then `nuget.org` mapped to everything:
 
   ```xml
   <configuration>
@@ -86,7 +87,7 @@ At the root, it selects the test runner: `{ "test": { "runner": "Microsoft.Testi
   </configuration>
   ```
 
-  `<clear />` drops every source inherited from the user-level and machine configs, so the repo restores from the same sources on every machine. The `packageSourceMapping` decides which source each package comes from; with it, Central Package Management raises no `NU1507`, which it raises only for several sources without a mapping. A repo that consumes a private feed **extends** the base with one more `<add>` and its own `packageSource`. That `packageSource` maps its package prefix (`<Org>.*`), so a package can only come from the feed it belongs to.
+  `<clear />` drops every source inherited from the user-level and machine configs, so the repository restores from the same sources on every machine. The `packageSourceMapping` decides which source each package comes from; with it, Central Package Management raises no `NU1507`, which it raises only for several sources without a mapping. A repository that consumes a private feed **extends** the base with one more `<add>` and its own `packageSource`. That `packageSource` maps its package prefix (`<Org>.*`), so a package can only come from the feed it belongs to.
 - **It holds no credentials.** A developer's credentials live in the user-level NuGet config. CI's come from a read-only token in an organization secret, passed as `NuGetPackageSourceCredentials_<FeedName>`.
 - Tooling never reads or rewrites `nuget.config`, `appsettings*.json` or user secrets: hand changes to them to the person.
 - If a restore can't find a package right after its publish, the cause is usually the HTTP cache. Restore with `--no-http-cache` before you suspect the feed.

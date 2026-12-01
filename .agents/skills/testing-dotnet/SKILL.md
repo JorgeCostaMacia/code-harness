@@ -6,7 +6,7 @@ description: >-
   xUnit v3 on Microsoft.Testing.Platform, test project layout and shared
   test props, InternalsVisibleTo, test naming, cancellation tokens in tests
   (xUnit1051), Testcontainers fixtures and collections, building the test
-  database from the repo's own scripts, test-data helpers, the host
+  database from the repository's own scripts, test-data helpers, the host
   composition test, WebApplicationFactory host tests with hand-written fakes,
   and running the suites. It encodes the stack, the layout, the fixture
   patterns and the conventions that keep suites deterministic.
@@ -40,7 +40,7 @@ The .NET *how* of `testing` (load it for the *why*). xUnit v3 is the framework; 
 
 Pass **`TestContext.Current.CancellationToken`** to every async call a test makes — the run's own token, so an aborted run stops its queries. Analyzer **xUnit1051** flags a call that omits it (an error under `TreatWarningsAsErrors`).
 
-xUnit1051 only sees calls written in a test method. A helper that calls the code under test takes the token as a **required** parameter (no `= default`) and passes it on. Otherwise, propagation stops silently at exactly the seam that every test goes through. The token is required and **last**, so such a helper has no optional parameter. C# puts the optionals after every required one (`CS1737`), and the token does not move. That is CA1068's rule, which the repo holds by convention: the gates don't enforce it. Variation lives in the mother instead — see *Test data*.
+xUnit1051 only sees calls written in a test method. A helper that calls the code under test takes the token as a **required** parameter (no `= default`) and passes it on. Otherwise, propagation stops silently at exactly the seam that every test goes through. The token is required and **last**, so such a helper has no optional parameter. C# puts the optionals after every required one (`CS1737`), and the token does not move. That is CA1068's rule, which the repository holds by convention: the gates don't enforce it. Variation lives in the mother instead — see *Test data*.
 
 ## Integration tests on real infrastructure — Testcontainers
 
@@ -93,7 +93,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>;
 ```
 
-- **The schema comes from the repo's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in version order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
+- **The schema comes from the repository's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in version order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
 - **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely.
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.

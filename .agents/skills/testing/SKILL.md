@@ -48,15 +48,15 @@ The shape follows **cost**: the higher you go, the slower the feedback and the l
 
 ## One test file per unit under test — [our convention: Meszaros' Testcase Class per Class]
 
-Meszaros documents three ways to organize tests: a class per production class, a class per feature of it, a class per fixture. **We take the first**: each test file exercises exactly **one** unit. A reader sees at once what the tests cover, and the test tree mirrors production. Use one file per feature only when a class has grown several independent behaviours, and then ask whether the class should split. Never use one file per fixture: it groups by setup and hides which unit the file tests. Shared infrastructure is the job of the stack's fixture mechanism, not of the file. What's forbidden either way is the lumped file testing many units at once: the test-side mirror of the god-class. File *placement* (mirrored tree, colocated specs…) → the stack skill.
+Meszaros documents three ways to organize tests: a class per production class, a class per feature of it, a class per fixture. **We take the first**: each test file exercises exactly **one** unit. A reader sees at once what the tests cover, and the test tree mirrors production. Use one file per feature only when a class has grown several independent behaviors, and then ask whether the class should split. Never use one file per fixture: it groups by setup and hides which unit the file tests. Shared infrastructure is the job of the stack's fixture mechanism, not of the file. What's forbidden either way is the lumped file testing many units at once: the test-side mirror of the god-class. File *placement* (mirrored tree, colocated specs…) → the stack skill.
 
-**Pin a convention that holds for every unit of a kind once**, with a test that enumerates the kind: every value object declares its factories, every exception carries a distinct code, every handler has its registration. That test goes next to the per-unit files, not instead of them. It is not the lumped file: it tests one rule, named as such, and a failure names the unit that broke it. A unit gets its own file the day it has behaviour of its own.
+**Pin a convention that holds for every unit of a kind once**, with a test that enumerates the kind: every value object declares its factories, every exception carries a distinct code, every handler has its registration. That test goes next to the per-unit files, not instead of them. It is not the lumped file: it tests one rule, named as such, and a failure names the unit that broke it. A unit gets its own file the day it has behavior of its own.
 
 ## Test names are specification — [canon]
 
 A test name states the behavior it verifies: a reader learns the rule without opening the body, and the suite reads as the unit's specification. **One act per test**: a name whose "and" joins two acts is two tests. An "and" that joins facets of one act's outcome (returned nothing *and* changed nothing) is one test with several asserts.
 
-The *format* is per school and per stack tooling — all equivalent realizations of the same canon: `MethodName_StateUnderTest_ExpectedBehavior` (Osherove), `Should_X_When_Y`, Given-When-Then (BDD), `describe/it` sentences (JS). Each stack skill fixes its idiomatic one.
+The *format* is per school and per stack tooling — all equivalent realizations of the same canon: `MethodName_StateUnderTest_ExpectedBehavior` (Osherove), `Should_X_When_Y`, Given-When-Then (BDD), `describe`/`test` sentences (JS). Each stack skill fixes its idiomatic one.
 
 ## Structure and independence — [canon]
 

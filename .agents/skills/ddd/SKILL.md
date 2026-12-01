@@ -25,7 +25,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 
 - Its **identity** defines an entity, not its attributes. It stays the same entity through every change of state. Two entities are the same when their identities are the same, whatever their other values.
 - The entity gets its identity once, and the identity never changes.
-- State changes through **behaviour that keeps the invariants** — not through setters that let a caller break them.
+- State changes through **behavior that keeps the invariants** — not through setters that let a caller break them.
 
 ## Aggregates — [canon]
 

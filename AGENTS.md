@@ -4,9 +4,9 @@ A Claude Code plugin marketplace: skills for how code is written. Every skill li
 
 ## Always
 
-- **Workflow:** this repo follows the `git-workflow` skill of [agent-harness](https://github.com/JorgeCostaMacia/agent-harness) for every branch, pull request, release and tag. `main` is the default branch and holds what is released, because Claude Code installs the marketplace from it. Every pull request names its base.
+- **Workflow:** this repository follows the `git-workflow` skill of [agent-harness](https://github.com/JorgeCostaMacia/agent-harness) for every branch, pull request, release and tag. `main` is the default branch and holds what is released, because Claude Code installs the marketplace from it. Every pull request names its base.
 - **Push:** this repository's settings make `git push` ask first, and the person can deny it. If the push is denied, do every local step, then give the person the exact `git push` command.
-- **Commits:** with the identity that git already has for this repo, in the format of the `git-commit` skill.
+- **Commits:** with the identity that git already has for this repository, in the format of the `git-commit` skill.
 - **Markdown:** every doc and every `SKILL.md` body follows the `markdown` skill, one paragraph per line. A `SKILL.md` frontmatter is YAML, and its folded `description` is wrapped as YAML.
 - **Check before a pull request:** `claude plugin validate .`. CI runs it on every pull request too (the `Plugin` job), so run it locally first.
 
@@ -21,13 +21,13 @@ Read only the one that the task needs.
 | [docs/skills/plugins.md](docs/skills/plugins.md) | You add a skill, or change which plugin holds what. |
 | [docs/releases.md](docs/releases.md) | You cut a release or touch a plugin version. |
 
-## Skills this repo uses
+## Skills this repository uses
 
 These skills are in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness).
 
 - `git-workflow`: branches, pull requests, releases and tags.
 - `git-commit` and `create-pull-request`: commit messages and pull request bodies.
-- `simplified-technical-english`: every English text in the repo.
+- `simplified-technical-english`: every English text in the repository.
 - `changelog`: when a version needs a `CHANGELOG.md` entry.
 - `markdown`: the docs and every `SKILL.md` body.
 - `skill-creator`: writing or changing a skill and its `description`.

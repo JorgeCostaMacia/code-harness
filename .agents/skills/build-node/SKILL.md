@@ -5,7 +5,7 @@ description: >-
   frontend or backend. Use when creating or configuring a Node project,
   adding a package.json, choosing a package manager, installing or updating
   dependencies (pnpm itself included), scaffolding frontend apps or JS/TS
-  tooling, setting up CI for a Node repo, or publishing a package. It
+  tooling, setting up CI for a Node repository, or publishing a package. It
   mandates pnpm 12 with supply-chain hardening: no dependency build script
   runs unless the person allows it (allowBuilds), a 3-day minimum release
   age enforced strictly, the dependency audit failing from low, no exotic
@@ -17,7 +17,7 @@ description: >-
 
 # Building Node repositories
 
-The conventions every Node repo follows, front or back: its dependencies through **pnpm 12**, its Node version, its scripts, the release age of what it installs, and publishing only from CI. Code style and its gates are `code-style-node`'s; tests are `testing-node`'s.
+The conventions every Node repository follows, front or back: its dependencies through **pnpm 12**, its Node version, its scripts, the release age of what it installs, and publishing only from CI. Code style and its gates are `code-style-node`'s; tests are `testing-node`'s.
 
 Why pnpm and this configuration: npm supply-chain attacks run through the install scripts of freshly published versions. This setup cuts both vectors.
 
@@ -26,8 +26,8 @@ Why pnpm and this configuration: npm supply-chain attacks run through the instal
 1. **pnpm, not npm/yarn** — strict `node_modules` (no phantom dependencies), and no dependency build script runs unless the person allows it.
 2. **No dependency build script runs by default.** Install scripts are the main path of a supply-chain attack: a hijacked package runs its code when someone installs it, before anyone uses it. That is the same risk that the release-age wait covers. `allowBuilds` is a map of package → `true` (may run its scripts) / `false` (denied). With `strictDepBuilds: true` (the default), an install that meets a package with build scripts and no entry **fails**, so no build stays undecided. Each entry is the person's decision, and the person writes it by hand. An agent never adds `true`: it explains what the script does and why the package would need it. Most packages do not need their script (see the `esbuild` example below). Your own `package.json` scripts are not affected. (pnpm v11 removed `onlyBuiltDependencies`, `neverBuiltDependencies`, `ignoredBuiltDependencies`, `onlyBuiltDependenciesFile` and `ignoreDepScripts`; the `pnpm-v10-to-v11` codemod migrates them; see the exception in rule 11.)
 3. **`minimumReleaseAge: 4320`** (3 days, in minutes): never install a version published less than 3 days ago. People usually detect and pull trojanized releases within that window. pnpm's own default since v11 is 1440 (1 day). Set it explicitly: that also turns on `minimumReleaseAgeStrict`. Then, if no version in range is old enough, resolution fails instead of silently taking a newer one. An exception goes in `minimumReleaseAgeExclude`, as a package name or a scope pattern (`@org/*`). Every exception is the person's decision: the packages that you or your organization publish, the fix for a known vulnerability, or any other case. An agent can propose one, with its reason. It never adds one alone, and never updates silently.
-4. **No exotic transitive sources**: keep `blockExoticSubdeps: true` (the default) — only the root `package.json` may point at a git repo or a tarball URL.
-5. **Pin the package manager**: put `"packageManager": "pnpm@<exact version>"` in package.json, so every developer and CI run the same pnpm. Add `"engines": { "pnpm": ">=12" }` as the floor. pnpm refuses to work in a project whose `engines.pnpm` it does not satisfy, so an older pnpm stops with a clear error and does not misread v12 settings. A change of the pin is a dependency update like any other: pick a release at least 3 days old. `pnpm self-update` does **not** apply the repo's `minimumReleaseAge`.
+4. **No exotic transitive sources**: keep `blockExoticSubdeps: true` (the default) — only the root `package.json` may point at a git repository or a tarball URL.
+5. **Pin the package manager**: put `"packageManager": "pnpm@<exact version>"` in package.json, so every developer and CI run the same pnpm. Add `"engines": { "pnpm": ">=12" }` as the floor. pnpm refuses to work in a project whose `engines.pnpm` it does not satisfy, so an older pnpm stops with a clear error and does not misread v12 settings. A change of the pin is a dependency update like any other: pick a release at least 3 days old. `pnpm self-update` does **not** apply the repository's `minimumReleaseAge`.
 6. **Pin Node too — 26.** With `devEngines.runtime`, pnpm resolves the version, records it exactly (with its checksum) in the lockfile and downloads it when it is missing. Scripts use that runtime. Since v12, a `node` installed through pnpm (`pnpm add -g node`) uses it too when it runs inside the project. A Node from another installer that comes first on the `PATH` does not switch, so run the project's tools through its `package.json` scripts. `engines.node` states the same floor for anyone consuming the package, and CI sets up the same major (`actions/setup-node` with `node-version: 26.x`).
 7. **Lockfile committed; CI installs with `--frozen-lockfile`** (the default on CI). pnpm 12 dropped `--frozen-lockfile false`: write `--no-frozen-lockfile`.
 8. **Transitive pins via `overrides`** when a vulnerable transitive needs forcing above a bad version.

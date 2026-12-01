@@ -34,7 +34,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Skill | Use it when |
 | --- | --- |
-| [build-dotnet](.agents/skills/build-dotnet/SKILL.md) | You set up or change how a .NET repo builds, versions, restores or packs. |
+| [build-dotnet](.agents/skills/build-dotnet/SKILL.md) | You set up or change how a .NET repository builds, versions, restores or packs. |
 | [code-style-dotnet](.agents/skills/code-style-dotnet/SKILL.md) | You write or review C#, and want the style that the build enforces. |
 | [clean-architecture-dotnet](.agents/skills/clean-architecture-dotnet/SKILL.md) | You create or change the structure of a .NET service: its modules, projects, host and composition. |
 | [ddd-dotnet](.agents/skills/ddd-dotnet/SKILL.md) | You write .NET domain types on the JorgeCostaMacia.DDD base types: value objects, aggregates, exceptions and events. |
@@ -55,8 +55,8 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Skill | Use it when |
 | --- | --- |
-| [build-node](.agents/skills/build-node/SKILL.md) | You set up a Node.js repo, add, update or install its packages with pnpm, pin its Node version, or publish a package. |
-| [code-style-node](.agents/skills/code-style-node/SKILL.md) | You write TypeScript or JavaScript, or set up Prettier, ESLint, `tsconfig.json` or the type check of a Node.js repo. |
+| [build-node](.agents/skills/build-node/SKILL.md) | You set up a Node.js repository, add, update or install its packages with pnpm, pin its Node version, or publish a package. |
+| [code-style-node](.agents/skills/code-style-node/SKILL.md) | You write TypeScript or JavaScript, or set up Prettier, ESLint, `tsconfig.json` or the type check of a Node.js repository. |
 | [testing-node](.agents/skills/testing-node/SKILL.md) | You write or review tests in a Node.js or TypeScript project: Vitest, Playwright, axe and the CI gates. |
 | [astro](.agents/skills/astro/SKILL.md) | You build or change a website with Astro: its components, content, styles, assets, languages, SEO or tests. |
 

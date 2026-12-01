@@ -5,7 +5,7 @@ description: >-
   frontend or backend. Use when writing or refactoring code, reviewing code,
   naming things, splitting or merging classes, functions or components,
   introducing or removing an abstraction, removing duplication, or judging
-  whether code is "good enough", even when the user doesn't name a
+  whether code is "good enough", even when the person does not name a
   principle (e.g. "clean this up", "does this look right?", "is this too
   complex?"). It encodes SOLID, simple design, clean code, code smells, and
   complexity management, applied with judgment, not dogma: rules are

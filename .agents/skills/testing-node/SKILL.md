@@ -29,7 +29,7 @@ The Node *how* of `testing` (load it for the *why*). Vitest runs the unit tests 
 
 ## Names
 
-`describe` names the unit. Each `test` states one behaviour as a sentence: `test('rejects a negative amount')`. A name that needs "and" for two acts is two tests.
+`describe` names the unit. Each `test` states one behavior as a sentence: `test('rejects a negative amount')`. A name that needs "and" for two acts is two tests.
 
 ## Unit tests
 
@@ -45,7 +45,7 @@ export default defineConfig({
 
 - When the framework has its own Vite config, take the Vitest config from it, so the tests resolve aliases and virtual modules as the application does. The framework's skill says how.
 - Import `describe`, `test` and `expect` from `vitest`. Do not turn on `globals`: an explicit import shows where each name comes from and needs no global types.
-- A double is a hand-written fake first. Use `vi.fn()` or `vi.spyOn()` only for what you cannot control, or to assert an outbound call that is the behaviour itself.
+- A double is a hand-written fake first. Use `vi.fn()` or `vi.spyOn()` only for what you cannot control, or to assert an outbound call that is the behavior itself.
 - When the code reads the clock or a timer, control it with `vi.useFakeTimers()` and `vi.setSystemTime()`. Restore the real timers in `afterEach`. A test that waits for real time is a flake.
 - CI runs `vitest run`, so the script does not depend on how Vitest detects CI.
 

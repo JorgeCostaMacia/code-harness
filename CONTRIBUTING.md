@@ -1,6 +1,6 @@
 # Contributing
 
-This repo is a Claude Code plugin marketplace. Every skill lives once in `.agents/skills/`, and the marketplace groups the skills into plugins by topic. The conventions are in [`docs/`](docs), one file each. [`AGENTS.md`](AGENTS.md) lists them and says when each one applies.
+This repository is a Claude Code plugin marketplace. Every skill lives once in `.agents/skills/`, and the marketplace groups the skills into plugins by topic. The conventions are in [`docs/`](docs), one file each. [`AGENTS.md`](AGENTS.md) lists them and says when each one applies.
 
 ## Add a skill
 

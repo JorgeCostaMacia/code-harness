@@ -49,7 +49,7 @@ Each asset goes through the build. The build then resizes it, converts it and gi
 ## Fonts
 
 - Self-host every font with Astro's Fonts API (the top-level `fonts` config). Never link a font CDN: it adds a third party, its origins in the CSP, and a request to another host before text shows.
-- The API downloads the files of a remote provider at build time and serves them from the site. For files in the repo, use `fontProviders.local()`:
+- The API downloads the files of a remote provider at build time and serves them from the site. For files in the repository, use `fontProviders.local()`:
 
   ```js
   import { defineConfig, fontProviders } from 'astro/config';
