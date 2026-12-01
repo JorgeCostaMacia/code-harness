@@ -95,4 +95,4 @@ A rule that holds for every page is one test over `dist/`, not a test per page:
 
 ## `astro check`
 
-`astro check` is the framework's own type check that `code-style-node` asks for: `tsc` does not read `.astro` files. It checks `.astro` and `.ts` files and exits with code 1 on an error. `tsconfig.json` extends `astro/tsconfigs/strictest`, which already sets every flag that `code-style-node` asks for. The formatting and linting of `.astro` files (`prettier-plugin-astro`, `eslint-plugin-astro`) are in `code-style-node`.
+`astro check` is the framework's own type check that `code-style-node` asks for: `tsc` does not read `.astro` files. It checks `.astro` and `.ts` files and exits with code 1 on an error. `tsconfig.json` extends `astro/tsconfigs/strictest`, which already sets every flag that `code-style-node` asks for. The formatting and linting of `.astro` files (`prettier-plugin-astro`, `eslint-plugin-astro`) are in the skill's *Format, lint and types* section.

@@ -48,7 +48,7 @@ export default defineConfig({
 
 - Use `context: 'client'` only for a value that client code reads. A value that only the build writes into the markup is `context: 'server'`, so it never enters a client bundle.
 - A static build writes its output once and serves it to everyone. Use a `secret` only for build-time work, such as a fetch to a content API, and never render it into a page.
-- A fact that does not change per environment (the address, the phone) is content, not a variable.
+- A fact that does not change per environment (the address, the phone) is fixed site data in `src/data/`, not a variable.
 - `astro.config.mjs` cannot import `astro:env`. Read `process.env` there, or load the `.env` files with Vite's `loadEnv()`.
 
 ## Indexing by build mode
