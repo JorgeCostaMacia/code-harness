@@ -18,15 +18,7 @@ The .NET *how* of `testing` (load it for the *why*). xUnit v3 is the framework; 
 
 ## The stack
 
-- **xUnit v3** (`xunit.v3`, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform**. A root `global.json` selects the runner:
-
-  ```json
-  {
-    "test": {
-      "runner": "Microsoft.Testing.Platform"
-    }
-  }
-  ```
+- **xUnit v3** (`xunit.v3`, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform**, which the root `global.json` selects as the test runner (see `build-dotnet`).
 
   A test project is an executable (`<OutputType>Exe</OutputType>`), so every suite can also run on its own.
 - **Testcontainers** for real infrastructure (`Testcontainers.PostgreSql`, `.MariaDb`, `.Kafka`…), **`Microsoft.AspNetCore.Mvc.Testing`** for HTTP hosts.
@@ -69,6 +61,18 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
                 TestContext.Current.CancellationToken);
             await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
         }
+
+        // The migrations run after the state, by version (6.9.0 before 6.10.0), not by name.
+        string migrations = Path.Combine(AppContext.BaseDirectory, "database", "migrations");
+        if (Directory.Exists(migrations))
+        {
+            foreach (string script in Directory.GetFiles(migrations, "*.sql")
+                .OrderBy(f => Version.Parse(Path.GetFileNameWithoutExtension(f))))
+            {
+                string sql = await File.ReadAllTextAsync(script, TestContext.Current.CancellationToken);
+                await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
+            }
+        }
     }
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
@@ -89,7 +93,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>;
 ```
 
-- **The schema comes from the repo's own scripts**, never from `EnsureCreated`. `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
+- **The schema comes from the repo's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in version order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
 - **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely.
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.
@@ -145,4 +149,4 @@ This test catches a registration that does not resolve, or a scoped service that
 
 ## Running
 
-`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests.exe` directly — same tests, same exit code.
+`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests` directly (`<Project>.Tests.exe` on Windows, or `dotnet <Project>.Tests.dll` on any system) — same tests, same exit code.

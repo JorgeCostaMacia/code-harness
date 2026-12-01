@@ -22,7 +22,7 @@ Each principle below: what it really claims, how to check it, and when applying 
 
 **Claim:** anything implementing an abstraction must honor its contract — no stronger preconditions, no weaker postconditions, no surprise exceptions, no "not supported" methods.
 
-**Check:** for each implementation ask "could this surprise a caller that holds the abstraction?" A subtype that throws `NotSupportedException`, ignores a parameter, or returns null where the base never did → the hierarchy is wrong.
+**Check:** for each implementation ask "could this surprise a caller that holds the abstraction?" A subtype that throws a "not supported" error, ignores a parameter, or returns null where the base never did → the hierarchy is wrong.
 
 **Fix direction:** don't patch the caller with type checks; fix the abstraction (split it — see ISP) or use composition instead of inheritance.
 

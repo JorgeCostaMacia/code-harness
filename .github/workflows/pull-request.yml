@@ -1,5 +1,6 @@
 # Pull request: checks that the git-workflow skill of agent-harness asks of every pull request. The title is a Conventional Commit, because a
-# squash turns it into the commit on the base branch. A pull request to main comes only from develop or a hotfix.
+# squash turns it into the commit on the base branch. A pull request to main comes only from develop or a hotfix. The marketplace and every
+# skill pass `claude plugin validate .`.
 name: Pull request
 
 on:
@@ -46,3 +47,21 @@ jobs:
             echo "::error::A pull request to main comes only from develop or hotfix/*. Got: $HEAD"
             exit 1
           fi
+
+  plugin:
+    name: Plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.325
+
+      - name: Validate the marketplace and its plugins
+        run: claude plugin validate .

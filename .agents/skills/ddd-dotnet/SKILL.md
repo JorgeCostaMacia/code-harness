@@ -3,13 +3,16 @@ name: ddd-dotnet
 description: >-
   The .NET realization of tactical DDD (see the `ddd` skill for the
   principles). Use when writing or reviewing C# domain code: value objects
-  and their factories, aggregates and their From/Create, the domain exception
-  family, collecting events on the root, or giving an aggregate its DbContext. It
-  encodes the JorgeCostaMacia.DDD.* base types, the four-factory surface
-  (From, FromOrNull, Create, CreateOrNull) and why every one is declared,
-  Convert as the one place a value is altered, no coercion and no defaults on
-  a value object, the aggregate rule (From cascades, Create seals), and one
-  DbContext per aggregate as its accessor.
+  and their factories, aggregates and their From/Create, which validator a
+  value object or an aggregate builds and how it runs it, the domain
+  exception family and its codes, collecting events on the root, or giving
+  an aggregate its DbContext. It encodes the JorgeCostaMacia.DDD.* base
+  types, the four-factory surface (From, FromOrNull, Create, CreateOrNull)
+  and why every one is declared, Convert as the one place a value is
+  altered, no coercion and no defaults on a value object, the aggregate rule
+  (From cascades, Create seals), a UUIDv7 code for each exception, and one
+  DbContext per aggregate as its accessor. How a validator's rules are
+  written is in `validation-dotnet`.
 ---
 
 # DDD in .NET
@@ -25,7 +28,7 @@ The building blocks come from the `JorgeCostaMacia.DDD.*` packages, in [ddd-dotn
 | `JorgeCostaMacia.DDD.ValueObject` | `StringValueObject`, `IntValueObject`, `LongValueObject`, `DecimalValueObject`, `DateTimeValueObject`, `DateTimeUtcValueObject`, `BoolValueObject`, `UuidValueObject`… — each with its validator and validation exception |
 | `JorgeCostaMacia.DDD.Aggregate` | `Aggregate`: the root's base, with `AddEvent` / `PullEvents` |
 | `JorgeCostaMacia.DDD.Entity` / `.DDD.DomainEvent` | `IEntity`, `IDomainEvent` |
-| `JorgeCostaMacia.DDD.Exception` | `NotFoundException`, `ExistException`, `ValidationException`, `ErrorException` — the bases of every family exception, each with a fixed code |
+| `JorgeCostaMacia.DDD.Exception` | `DomainException`, the root, which carries the fixed code as `AggregateCode`; and its bases for every family exception: `NotFoundException`, `ExistException`, `ValidationException`, `ErrorException` |
 
 ## Value objects
 
@@ -87,9 +90,8 @@ private static new DateTime Convert(DateTime value)
 ### No coercion, no defaults
 
 - **A VO never pulls a value into range.** Out of range is a caller's mistake and its `Create` throws the typed exception.
-- **No `Default` and no public `Max`.** A default is call-site policy; a public bound is an invitation to clamp against it. The bound lives as a literal in the validator, pinned by two tests either side (`Create(1000)` accepted, `Create(1001)` rejected) so it cannot drift.
+- **No `Default` and no public `Max`.** A default is call-site policy; a public bound is an invitation to clamp against it. The bound is a literal in the validator, pinned from both sides (see `validation-dotnet`).
 - **A base rejects only what is not the type** — and most bases check nothing (`validation-dotnet` lists what each one does). Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
-- The validator captures a bound on "now" when its constructor runs — today, once per `Create`. If a static caches the validator, the clock freezes at process start.
 
 ### A composite value object
 
@@ -168,19 +170,18 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
       .When(v => !v.MetaActive.Value);
   ```
 
-- A composite value object (two page numbers making a range) validates each part with the part's own validator plus the cross rule (`start <= end`).
 - **Which layer holds a content rule** follows `ddd`. A landing layer's payload VO has a validator that only `Include`s its base's. The field's rule, such as a length or a format, lives in the standardizing layer's VO. The landing layer's own rules are on its identity and `Meta*` fields.
 
 ## The exception family
 
 Each concept ships its typed exceptions, one file each, deriving the `JorgeCostaMacia.DDD.Exception` bases: `<X>ValidationException` (raised by its validator), `<X>NotFoundException`, `<X>ExistException`.
 
-- Each carries a **fixed GUID code**, a literal in its convenience constructor, so occurrences trace across logs and responses whatever the wording. The code is a **UUIDv7** (`Guid.CreateVersion7()`). Whoever writes the file mints a new one for each exception type and never copies it from a neighbour. If a generator stamps one GUID into every file it writes, seventy exceptions share one code. That code then identifies none of them. Nothing in the language checks it, so the host suite does: one convention test asserts every exception's code is distinct across the solution (see `testing-dotnet`).
+- Each carries a **fixed GUID code** (`AggregateCode`, from `DomainException`), a literal in its convenience constructor, so occurrences trace across logs and responses whatever the wording. The code is a **UUIDv7** (`Guid.CreateVersion7()`). Whoever writes the file mints a new one for each exception type and never copies it from a neighbour. If a generator stamps one GUID into every file it writes, seventy exceptions share one code. That code then identifies none of them. Nothing in the language checks it, so the host suite does: one convention test asserts every exception's code is distinct across the solution (see `testing-dotnet`).
 - Two constructors: the full tuple (transport) and the convenience one producers use.
 
 ## Events
 
-The root collects what happened as `IDomainEvent`s through `AddEvent(...)`. In this family, that is the contract's own event, since the bus's `Event` is an `IDomainEvent` (see `ddd`: the published events *are* the domain events). Whoever persists the root takes the events with `PullEvents()` **after** a successful save, so no event escapes a failed operation. How they reach the bus is `bus-dotnet`'s.
+The root collects what happened as `IDomainEvent`s through `AddEvent(...)`. In this family, the event is the contract's own: the bus's `Event` implements `IDomainEvent` (`JorgeCostaMacia.DDD.DomainEvent`), so the root's list takes it as it is (see `ddd`: the published events *are* the domain events). This is an **accepted core coupling, declared here**: the use case builds the contract's event and adds it to the root (`aggregate.AddEvent(new <Module>LoadedEvent(…))`), so the `Domain/` folder never names a contract or a transport type. Whoever persists the root takes the events with `PullEvents()` **after** a successful save, so no event escapes a failed operation. How they reach the broker is the bus skill's.
 
 ## The aggregate's accessor
 

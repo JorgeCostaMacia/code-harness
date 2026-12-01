@@ -7,14 +7,13 @@ description: >-
   validators; naming domain concepts; deciding where a business rule or
   invariant lives; designing how aggregates are created, hydrated, validated
   and persisted; or defining what a module/bounded context owns — in any
-  backend language or framework. Every section is marked [canon] or
-  [our convention]; the concrete realization (base types, factories, mapping,
-  error vehicle) lives in the stack skills.
+  backend language or framework. The concrete realization (base types,
+  factories, mapping, error vehicle) lives in the stack skills.
 ---
 
 # Domain-Driven Design (tactical)
 
-Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, question the rule.**
+Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## Ubiquitous language — [canon]
 
@@ -59,7 +58,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 **Level 1 — intrinsic validity (invariants): the type owns it — [canon]**
 
 - *"Is this object correct in itself?"* Rules answerable by looking only at the object's values — **pure**: no services, no IO.
-- Enforced by the **factory**: it runs the type's validator before returning — **nothing invalid escapes a factory**. (Instance-based validators may build-then-validate internally; the guarantee is at the factory boundary, not the micro-order inside it.) Being pure, the validator needs no injection.
+- Enforced by the **creation factory**: it runs the type's validator before returning — **nothing invalid escapes it**. A stack may add a conversion factory that does not validate, to build a whole from its parts and then validate the whole once. Its result is a part, not a created object: the whole's creation factory validates it. (Instance-based validators may build-then-validate internally; the guarantee is at the factory boundary, not the micro-order inside it.) Being pure, the validator needs no injection.
 - Structural, so it holds on **every** path — HTTP, bus, backfill — nobody has to remember it.
 
 **Level 2 — use-case validity (preconditions) — [canon-adjacent]**

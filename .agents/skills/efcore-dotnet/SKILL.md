@@ -1,17 +1,20 @@
 ---
 name: efcore-dotnet
 description: >-
-  EF Core conventions for any provider — how the domain model maps to a
-  relational store and how it is queried and saved. Use when writing or
-  reviewing a DbContext mapping, mapping value objects, keys or dates,
-  writing LINQ predicates over value objects, filtering by date, passing
-  cancellation tokens to queries and saves, or testing a mapping against the
-  real schema. It encodes: value objects as ComplexProperty over .Value,
-  keys as primitives or value-converted VOs, explicit column names, what a
-  column's DateTimeKind means stated in the mapping, `!= null` inside
+  EF Core conventions for any provider: how the domain model maps to a
+  relational store, how it is queried and saved, and how a live schema
+  changes. Use when writing or reviewing a DbContext or its mapping, mapping
+  value objects, keys or dates, adding a column or a table, writing a
+  migration, writing LINQ predicates over value objects, filtering by date,
+  passing cancellation tokens to queries and saves, or testing a mapping
+  against the real schema. It encodes: value objects as ComplexProperty over
+  .Value, keys as primitives or value-converted VOs, explicit column names,
+  what a column's DateTimeKind means stated in the mapping, `!= null` inside
   expression trees, sargable half-open date ranges, the token on every call
-  (and the FindAsync trap), writes through the tracked entity, a fresh context per step, and the schema built
-  from the real scripts. Provider specifics live in the provider's skill.
+  (and the FindAsync trap), writes through the tracked entity, a fresh
+  context per step, the schema built from the real scripts, and idempotent
+  migrations that the person runs by hand, in version order. On PostgreSQL,
+  also load `efcore-postgres-dotnet`.
 ---
 
 # EF Core in .NET
@@ -36,9 +39,9 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
   A complex property has value semantics: EF never tracks the instance, so you can assign one VO to many entities. That breaks if the mapping becomes an owned type, which has identity.
 - **`ValueGeneratedNever()`** on values the application assigns — the key and every column — so EF never expects the store to generate them.
 - **Keys.** A complex property cannot be a key. The identity stays a primitive, or it is a VO mapped with a value converter (`HasConversion`). In that case, queries compare the whole VO (`e.Id == id`) and `FindAsync` takes the VO.
-- **What a column means belongs to the mapping**, not to the value object. For example, the converter `HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc))` tags as UTC the dates that this layer itself wrote. Never put it on a column whose zone this layer doesn't know — a source's dates keep the kind they have.
+- **What a column's zone means belongs to the mapping**, not to the value object. (The store's precision is the opposite case: the value object's `Convert` keeps it, so the value is the same in memory, on the wire and in the table; see `efcore-postgres-dotnet`.) For example, the converter `HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc))` tags as UTC the dates that this layer itself wrote. Never put it on a column whose zone this layer doesn't know — a source's dates keep the kind they have.
 - A new column goes into the model **and** the schema scripts together. If the table already exists somewhere, the column also goes into a migration (see *Against the real schema*).
-- **The model declares no index.** `HasIndex` would only matter to `EnsureCreated`, and no code uses `EnsureCreated`. Indexes live in the schema scripts, and the provider skill's rule decides which ones exist.
+- **The model declares no index.** Indexes live in the schema scripts (see the schema section below), and the provider skill's rule decides which ones exist.
 - **A column type describes the store; a rule lives in the domain.** The database is a store: a length, a range or a format belongs to the validator of the value object (`ddd`). Never use a `HasMaxLength` or a sized column type for it: that enforces the rule in the wrong layer, with the wrong error. A read-only legacy source keeps the sized types it has — the mapping describes what is there. The provider skill names the house types.
 
 ## Querying
@@ -71,6 +74,8 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 
 ## Against the real schema
 
+**Only authorized people change the schema, at authorized moments.** The service's database user has no DDL rights: it reads and writes data, and never creates or alters a table. So the schema lives in `database/` as SQL: the state scripts and the migrations. A person with the rights runs it by hand before the version deploys. EF never creates or changes the schema: no `EnsureCreated`, no EF migrations. EF migrations also keep one history per context, and each aggregate has its own context. That is too much for a rare change that would end as a hand-run script anyway. What the model holds only to create a database (`UseCollation`, `HasIndex`) has no effect here, so do not write it.
+
 The schema is the repository's own scripts, the ones that production runs. It is never `EnsureCreated`, which builds whatever the model says and so agrees with any mapping. Integration tests build their database from those scripts (see `testing-dotnet`); a column the mapping names but the table lacks fails there, not in production.
 
-The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<version>.sql`. Name it after the release that needs it, and list it in the notes of that release. Run it by hand on every environment **before** that version deploys. Nothing runs it for you, because the service's user has no DDL. The migrations are idempotent, so you can always run the whole folder, in **version** order. Do not use name order, which puts `6.10.0.sql` before `6.9.0.sql` (the fixture sorts by `Version.Parse` of the file name). The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it. Do not use EF migrations. They keep one history per context, and each aggregate has its own context. That is too much for a rare event that would end as a hand-run script anyway. `dotnet ef migrations script --idempotent` may *generate* the file.
+The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<version>.sql`. Name it after the release that needs it, and list it in the notes of that release. The person who deploys runs it by hand on every environment **before** that version deploys: nothing runs it for them. An agent never runs a migration, or any DDL, against a shared database: it writes the file and gives the person the command. The migrations are idempotent, so you can always run the whole folder, in **version** order. Do not use name order, which puts `6.10.0.sql` before `6.9.0.sql` (the fixture sorts by `Version.Parse` of the file name). The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it.

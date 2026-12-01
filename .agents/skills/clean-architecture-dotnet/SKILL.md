@@ -4,14 +4,18 @@ description: >-
   The .NET realization of clean architecture (see the `clean-architecture`
   skill for the principles): how a .NET service is packaged and composed.
   Use when creating or reviewing a .NET solution's structure, adding a
-  module (bounded context) or a project, deciding what is public or
+  module (bounded context) or a project, adding a use case (an Application
+  service), an endpoint or a bus handler, deciding what is public or
   internal, registering a module's services, wiring the host's
   ProgramBuilder/ProgramApplication, or placing contracts, read models and
   shared kernels. It encodes: one project per module with the layer folders
   it needs, internal by default with one public *Context per module, the
-  static Add<Module>Context / Map<Module>…Context composition, the host as
-  composition only, the published pieces (Contracts, Query) and the internal
-  Shared kernels, the reserved segments, and the composition test.
+  static Add<Module>Context / Map<Module>…Context composition, use-case
+  services as concrete scoped classes that take primitives and return what
+  the adapter sends, the host as composition only, the published pieces
+  (Contracts, Query) in repositories of their own that share the service's
+  major, the internal Shared kernels, the reserved segments, and the
+  composition test.
 ---
 
 # Clean architecture in .NET
@@ -34,7 +38,7 @@ test/
 └─ <Service>.<Module>.Tests/      one suite per project (an API with endpoint-only modules: one suite for the host)
 ```
 
-- **The layers are folders inside the module's project**, not projects of their own. Review and the namespaces hold the dependency rule of `clean-architecture`. Domain imports nothing from the other folders, and Application imports only Domain. Infrastructure and Presentation import only inward and never each other. A module therefore stays one unit to add, move or delete. A module holds **the layers it needs**: a worker's module has all four. A webhook module that only turns a request into an event has only `Presentation/`. A module's `.csproj` references contracts packages — its own and those it consumes — and the service's shared kernels it uses, never another module's project.
+- **The layers are folders inside the module's project**, not projects of their own. Review and the namespaces hold the dependency rule of `clean-architecture`. Domain imports nothing from the other folders. Application imports only Domain and the module's contracts package, whose events it builds and returns (see `ddd-dotnet`). Infrastructure and Presentation import only inward and never each other. A module therefore stays one unit to add, move or delete. A module holds **the layers it needs**: a worker's module has all four. A webhook module that only turns a request into an event has only `Presentation/`. A module's `.csproj` references contracts packages — its own and those it consumes — and the service's shared kernels it uses, never another module's project.
 - **The host references every module project** and nothing else of theirs but their `<Module>Context`.
 - The module takes its name from the ubiquitous language (`Pedidos`, `Expedientes`), and so does its aggregate. So `Pedidos` is both the namespace segment and the type. Inside the module, where the namespace would shadow the type, the code reaches it as `Domain.Pedidos`. The code reaches the module's contracts context as `Contracts.Pedidos.PedidosContext`, since the runtime's own `PedidosContext` hides it. Both forms are the convention, not a smell — in `src/`; the `using PedidosAggregate = …` alias is the tests' idiom (see `testing-dotnet`), not production's. `Contracts`, `Query` and `Shared` are **reserved segments**: no module may take one as its name.
 
@@ -98,8 +102,8 @@ host.Run();
 
 | Piece | Name | Where | Published |
 | --- | --- | --- | --- |
-| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository, its own version | yes, a NuGet package per module |
-| The read model | `<Service>.Query` | its own repository, its own version | yes, one package |
+| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; the service's major, its own minor and patch | yes, a NuGet package per module |
+| The read model | `<Service>.Query` | its own repository; the service's major, its own minor and patch | yes, one package |
 | A shared kernel | `<Service>.Shared.<X>` | `src/` of the service | **never** — internal to the service |
 
 The service consumes its own contracts as a `PackageReference`, like any other consumer.
