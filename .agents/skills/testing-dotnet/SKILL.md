@@ -145,4 +145,4 @@ This test catches a registration that does not resolve, or a scoped service that
 
 ## Running
 
-`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests.exe` directly — same tests, same exit code.
+`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests` directly (`<Project>.Tests.exe` on Windows, or `dotnet <Project>.Tests.dll` on any system) — same tests, same exit code.

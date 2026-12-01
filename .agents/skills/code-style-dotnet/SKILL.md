@@ -26,10 +26,10 @@ Microsoft's own C# conventions recommend `var` where the type is evident, the co
 - **No target-typed `new()`** — `new PedidosExtractService(context)`, never `new(context)`. The analyzer can't flag it; a CI grep guard does:
 
   ```bash
-  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test | grep -vE ': new\(\)'
+  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test | grep -vE '\bwhere\b[^=]*\bnew\(\)'
   ```
 
-  (`: new()` — the generic constraint — is the one allowed form.)
+  (`new()` in a `where` constraint — `where T : new()`, `where T : class, new()` — is the one allowed form.)
 - **No collection expressions** `[]`, no implicit `new[] { … }`: `new List<string>()`, `new string[] { "a", "b" }`, `Array.Empty<T>()`, `ImmutableList.Create(...)`. The first grep catches `new[]`. A second one catches `[…]` in two shapes. The first shape is a `[` opened right after `=`, `=>`, `return`, `(` or `,` and closed before `;`, `,` or `)`. The second is a `[` left at the end of an assignment or alone on its line (a multi-line one, Allman style). Attributes, indexers, array types and list patterns never match it:
 
   ```bash

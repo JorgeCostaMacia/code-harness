@@ -102,7 +102,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 When a boundary validates its input (an HTTP request, a query criterion), its validator runs **first** in the handler (`validator.ValidateAndThrow(request)`). The caller then gets the complete per-field report in one response. It speaks the framework's idiom: constructor injection, normal DI registration (`AddScoped<IValidator<XRequest>, XRequestValidator>()`), the container composes the graph. Same shape as everything else: `<X>Request` + `<X>RequestValidator` + `<X>RequestValidationException`.
 
-A boundary validator is **optional**. If the layer that owns the content validates it once, a boundary that only passes data on may validate only what its own infrastructure needs. Deserialization still rejects a missing key (`RespectRequiredConstructorParameters`). Don't add a request validator that duplicates a rule another layer owns.
+A boundary validator is **optional**. If the layer that owns the content validates it once, a boundary that only passes data on may validate only what its own infrastructure needs. Deserialization rejects a missing key only where the host turns on `RespectRequiredConstructorParameters`, which is off by default: an HTTP host sets it to `true` in `ConfigureHttpJsonOptions`. A message deserializer that leaves it off gives a missing key its default value. Don't add a request validator that duplicates a rule another layer owns.
 
 ## Level 2 — preconditions in Application
 
