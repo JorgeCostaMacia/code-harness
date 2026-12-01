@@ -21,7 +21,7 @@ People and tools consume logs as **structured data**: they query, group and coun
 
 The message is a **fixed, low-cardinality constant** — the name of the event or of the unit that logs it:
 
-- **Never interpolate.** `"User 42 loaded in 13ms"` makes every occurrence a distinct message; counts, dashboards and alerts on it die.
+- **Never interpolate.** `"User 42 loaded in 13ms"` makes every occurrence a distinct message; counts, dashboards and alerts on it stop working.
 - **No templates rendered into the message either** — [our convention]. A structured library can keep the template and the values apart, but the log store groups on the **rendered line**. A placeholder rendered into that line brings the cardinality back. The message groups; the data travels beside it as properties.
 - **The message never carries the failure** — no exception text, no offending value. Those go in the error and the properties; the message stays stable.
 - **[our convention] Name it after the unit that logs it**: the handler's or the job's own name. Then the key is unique and stable, and no one writes it by hand. When you rename the unit, its series gets the new name too.
@@ -39,13 +39,13 @@ An operation's outcomes share **one message** and differ by **level**, so the se
 | **Information** | the normal path |
 | **Warning** | an anomaly that is not a failure — skipped, retried, ignored |
 | **Error** | the **operation** failed; the error travels as structured data, not in the message |
-| **Critical** | the **application** is dying — a startup failure, an unrecoverable state, the host going down |
+| **Critical** | the **application** cannot continue — a startup failure, an unrecoverable state, the host going down |
 
-Mental test for Critical: *if the process is still serving after the line, it wasn't Critical.* A failed request or message is Error. An alert falls out for free: the rate of `message=X AND level=Error` over the total.
+A test for Critical: *if the process still serves after the line, the line was not Critical.* A failed request or message is Error. An alert then needs no extra work: the rate of `message=X AND level=Error` over the total.
 
 ## Correlation in every scope
 
-**Every** line carries the identity of the item in progress and the **correlation id** of its flow. They tie the line to the end-to-end trace across services. A line you can't correlate is a line you can't debug.
+**Every** line carries the identity of the item in progress and the **correlation id** of its flow. They tie the line to the end-to-end trace across services. You cannot debug from a line that you cannot correlate.
 
 ## Who logs what
 
@@ -56,11 +56,11 @@ Mental test for Critical: *if the process is still serving after the line, it wa
 
 ## Observability over volume — [our convention]
 
-Asynchronous pipelines log **one Information line for each message they handle**, with its identity, its correlation and its counts, on purpose. **The payload is required on the lines of a failure, a retry and a parking**: from those lines, someone traces a message back to what it carried, and inspects or replays it. **On the success line, the payload is recommended but optional.** It keeps the full trail; without it, the identity and the correlation still trace the message. A slower consumer costs nothing visible. A lost trail costs the ability to trace a message back to what it carried. **Retention and rotation** manage the disk, not higher levels or fewer lines. Change a minimum level per source in configuration — never by deleting log statements.
+Asynchronous pipelines log **one Information line for each message they handle**, with its identity, its correlation and its counts, on purpose. **The payload is required on the lines of a failure, a retry and a parking.** From those lines, someone traces a message back to what it carried, and inspects or replays it. **On the success line, the payload is recommended but optional.** It keeps the full trail; without it, the identity and the correlation still trace the message. A slower consumer costs nothing visible. A lost trail costs the ability to trace a message back to what it carried. **Retention and rotation** manage the disk, not higher levels or fewer lines. Change a minimum level per source in configuration — never by deleting log statements.
 
 ## Anti-patterns
 
-- ✘ An interpolated message — a cardinality bomb.
+- ✘ An interpolated message: it makes one series per value, without limit.
 - ✘ A placeholder template that renders values into the message.
 - ✘ The exception's text in the message, and the exception itself not logged as structured data.
 - ✘ An object serialized into the message instead of logged as a structured property.

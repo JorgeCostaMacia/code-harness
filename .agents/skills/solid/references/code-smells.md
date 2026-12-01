@@ -6,7 +6,7 @@ A smell is a **signal to investigate**, not an order to refactor. For each: what
 
 - **Long method** — does several jobs; you scroll to understand it.
   *Fix:* extract by responsibility (each extraction gets a name that means something).
-  *Fine when:* it's one linear job — a declarative mapping, a config/wiring table, an exhaustive fluent configuration. Long-and-boring beats fragmented.
+  *Fine when:* it's one linear job — a declarative mapping, a config/wiring table, an exhaustive fluent configuration. A long, plain body is better than fragments.
 - **Large class** — accumulates unrelated concerns; many fields used by disjoint method groups.
   *Fix:* split along the field-usage clusters (each cluster is a hidden class).
   *Fine when:* it's cohesive — one concern with a wide but uniform surface.
@@ -23,7 +23,7 @@ A smell is a **signal to investigate**, not an order to refactor. For each: what
 - **Divergent change** — one class edited for many unrelated reasons.
   *Fix:* SRP split by reason-to-change.
 - **Shotgun surgery** — one logical change forces edits in many files.
-  *Fix:* the knowledge is in many places; gather it into one place. (Note: over-splitting causes this — the cure for one smell can be the disease of the other.)
+  *Fix:* the knowledge is in many places; gather it into one place. (Note: too much splitting causes this. The fix for one smell can cause the other.)
 - **Parallel inheritance** — every new subclass in hierarchy A demands one in B.
   *Fix:* merge the hierarchies or replace one with composition.
 
@@ -57,4 +57,4 @@ A smell is a **signal to investigate**, not an order to refactor. For each: what
 
 - **Dead code** — unreached branches, unused members, commented-out blocks. *Fix:* delete; git remembers.
 - **Duplicate knowledge** — the same rule/constant/format in two places (worse than duplicate *text*: they drift apart silently). *Fix:* single source of truth. Apply the rule of three for incidental code similarity.
-- **Comments as deodorant** — a comment explaining what a rename/extraction would make obvious. *Fix:* do the rename/extraction, drop the comment.
+- **Comments that hide a smell** — a comment explaining what a rename/extraction would make obvious. *Fix:* do the rename/extraction, drop the comment.
