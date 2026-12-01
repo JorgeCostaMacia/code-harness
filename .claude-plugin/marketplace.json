@@ -79,6 +79,7 @@
       "license": "MIT",
       "skills": [
         "./.agents/skills/build-node",
+        "./.agents/skills/code-style-node",
         "./.agents/skills/astro"
       ]
     }
