@@ -16,6 +16,8 @@ A log never holds a secret, in any store. Mark each secret field of a request or
 
 State each HTTP API's exposure in the service's `AGENTS.md`: public (internet) or internal (a private network, your own services only), and whether a browser calls it. Without it, the agents ask before they add an endpoint. A public API requires authentication by default, with `AllowAnonymous` only where a comment says why, and has a rate limiter on its public routes. CORS lists explicit origins, and only where a browser calls the API. A 500 returns only its code and the trace id. Input from outside the service is always validated for shape and size, and a public webhook authenticates its sender.
 
+Kafka: production brokers run over SASL_SSL (`SaslSsl`), and the security protocol comes from each environment's configuration (`SecurityProtocol` in `Bus:Producer`, `Bus:Consumer` and `Bus:Admin`), never from code. A development or test broker may use `Plaintext`.
+
 The agents now stop and ask, or give you the command, where they acted before. They do not publish (`dotnet nuget push`, `pnpm publish`), run DDL or a migration, make a change that moves Kafka topics or consumer groups, replay a parked message, or reset or move offsets. They do not add an exception to the release-age wait, suppress an audit advisory, or add `true` to `allowBuilds`: they propose it with its reason, and you decide. `build-node` no longer asks the agent to run the pnpm codemod: it gives you the command.
 
 ## 1.0.0

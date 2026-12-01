@@ -23,8 +23,17 @@ A strict Content Security Policy stops most cross-site scripting. Astro writes i
 
 - To load a script or a style from another origin, list the origin in `scriptDirective.resources` or `styleDirective.resources`. These lists replace Astro's default sources, so write `'self'` in them too.
 - Never add `'unsafe-inline'`. When a directive holds it, Astro stops writing hashes for that directive, and the directive protects nothing.
-- A `<meta>` policy cannot carry `frame-ancestors`, `report-uri`, `report-to` or `sandbox`. The browser ignores them there: only the HTTP header from the host can set them.
+- A `<meta>` policy cannot carry `frame-ancestors`, `report-uri`, `report-to` or `sandbox`. The browser ignores them there: only the HTTP header from the host can set them (see *Headers from the host*).
 - Astro applies no CSP in the dev server. A violation shows only on the built site, so the browser tests run on the preview of the build.
+
+## Headers from the host
+
+A built site sets no HTTP header itself: the host that serves it sets the headers. The host sets these on every response. This skill does not cover the host, so tell the person which headers it needs:
+
+- `frame-ancestors`, through a `Content-Security-Policy` header (`frame-ancestors 'self'` or `'none'`) or `X-Frame-Options` (`SAMEORIGIN` or `DENY`). Then another site cannot show the pages in a frame.
+- `X-Content-Type-Options: nosniff`.
+- `Referrer-Policy` (`strict-origin-when-cross-origin`, or stricter).
+- `Strict-Transport-Security` (HSTS), on a site that is served only over HTTPS.
 
 ## No `style` attribute
 

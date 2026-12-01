@@ -11,8 +11,9 @@ description: >-
   age enforced strictly, the dependency audit failing from low, no exotic
   transitive sources, pinned package manager and Node 26, frozen lockfile in
   CI, no one-off dlx or npx downloads, the private registry's token only in
-  the environment (.npmrc), SemVer, and packages published only by the
-  release pipeline.
+  the environment (.npmrc), SemVer, packages published only by the release
+  pipeline, and no change to a CI workflow, the .claude settings or a gate
+  without asking the person.
 ---
 
 # Building Node repositories
@@ -37,6 +38,7 @@ Why pnpm and this configuration: npm supply-chain attacks run through the instal
 12. **A private registry's credentials never enter the repository.** The `.npmrc` at the root maps the scope to the registry (`@org:registry=https://<registry host>/`) and reads the token from the environment (`//<registry host>/:_authToken=${NPM_TOKEN}`). A developer sets the variable on the machine, and CI takes it from a secret. Never commit a token, in `.npmrc` or in any other file.
 13. **Versions follow SemVer, and only `version` in `package.json` holds one.** A feature is a minor, anything a consumer cannot see (tests, docs, a dependency update) a patch, a breaking change a major. Never publish a version twice.
 14. **Only the release pipeline publishes.** A package reaches the registry only through the repository's release pipeline in CI, like a NuGet package. Never run `pnpm publish` or `npm publish`. If the person asks for a publish, point them to the release pipeline.
+15. **Ask before you touch a gate.** Ask the person before you edit a CI workflow, the `.claude` settings or any gate (the audit, the release-age wait, `allowBuilds`, the frozen lockfile, a format, lint or type check). Never weaken a gate on your own: fix what makes it fail.
 
 ## Config
 

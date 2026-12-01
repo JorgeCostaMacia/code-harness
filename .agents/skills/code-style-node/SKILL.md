@@ -16,7 +16,7 @@ description: >-
 
 # TypeScript and JavaScript style
 
-The style is **enforced, not suggested**: Prettier decides the layout, ESLint the code rules and the import order, and the type check the types. CI fails on any of them. The sections below spell out what the tools do not decide.
+The style is **enforced, not suggested**: Prettier decides the layout, ESLint the code rules and the import order, and the type check the types. CI fails on any of them. Ask the person before you edit a CI workflow, the `.claude` settings or any of these gates, and never weaken a gate on your own: fix what makes it fail. The sections below spell out what the tools do not decide.
 
 ## Formatting: Prettier only
 

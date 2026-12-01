@@ -5,15 +5,16 @@ description: >-
   — the decisions on top of the library (see `bus-dotnet` for what every
   transport shares). Use when configuring a Kafka consumer, producer or
   admin (the Bus:Consumer, Bus:Producer and Bus:Admin settings,
-  AutoOffsetReset, BootstrapServers, SASL credentials), naming or creating
-  topics, choosing partitions, touching consumer groups or their offsets,
-  thinking about message keys or ordering on Kafka, or reading and
-  replaying parked messages. It encodes: the topic is the route with the
-  contracts' major, partitions declared per service in the admin map, no
-  message key on purpose, the consumer group as a stable contract named
-  after the handler, where a new group starts, parked messages in .error
-  and .fault, one broker user per service, and a stop to ask before
-  anything moves topics, groups or offsets.
+  AutoOffsetReset, BootstrapServers, SASL credentials, the security
+  protocol), naming or creating topics, choosing partitions, touching
+  consumer groups or their offsets, thinking about message keys or ordering
+  on Kafka, or reading and replaying parked messages. It encodes: the topic
+  is the route with the contracts' major, partitions declared per service in
+  the admin map, no message key on purpose, the consumer group as a stable
+  contract named after the handler, where a new group starts, parked
+  messages in .error and .fault, one broker user per service, the security
+  protocol from each environment's configuration (SaslSsl in production),
+  and a stop to ask before anything moves topics, groups or offsets.
 ---
 
 # The bus on Kafka — how we use it
@@ -47,3 +48,4 @@ The bus does not retry a message after a `ValidationException` or after the last
 
 - `Bus:Producer`, `Bus:Consumer` and `Bus:Admin` each carry `BootstrapServers`, `SaslUsername`, `SaslPassword`. The passwords are secrets — user secrets locally, the deployment's secret in production — never in `appsettings*.json`.
 - **One broker user per service**: a service never connects with another's credentials, so ACLs and the broker's logs name the real client.
+- **The security protocol comes from each environment's configuration** (`SecurityProtocol` in `Bus:Producer`, `Bus:Consumer` and `Bus:Admin`), never from code. Production uses SASL over TLS (`SaslSsl`, the library's default when the key is absent), and a development or test broker may use `Plaintext`.
