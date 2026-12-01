@@ -5,10 +5,10 @@ A Claude Code plugin marketplace: skills for how code is written. Every skill li
 ## Always
 
 - **Workflow:** this repo follows the `git-workflow` skill of [agent-harness](https://github.com/JorgeCostaMacia/agent-harness) for every branch, pull request, release and tag. `main` is the default branch and holds what is released, because Claude Code installs the marketplace from it. Every pull request names its base.
-- **Push:** this repository's settings deny `git push` to agents, or ask first. When the push is denied, do every local step, then give the person the exact `git push` command.
+- **Push:** this repository's settings make `git push` ask first, and the person can deny it. If the push is denied, do every local step, then give the person the exact `git push` command.
 - **Commits:** with the identity that git already has for this repo, in the format of the `git-commit` skill.
 - **Markdown:** every doc and every `SKILL.md` body follows the `markdown` skill, one paragraph per line. A `SKILL.md` frontmatter is YAML, and its folded `description` is wrapped as YAML.
-- **Check before a pull request:** `claude plugin validate .`.
+- **Check before a pull request:** `claude plugin validate .`. CI runs it on every pull request too (the `Plugin` job), so run it locally first.
 
 ## Docs
 
