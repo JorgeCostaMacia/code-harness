@@ -123,7 +123,7 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 The gates run in this order, the cheap ones first. The format, lint and type checks of `code-style-node` run before any test.
 
 1. Install with the frozen lockfile.
-2. Dependency audit (`pnpm audit --audit-level=low`, see `build-node`).
+2. Dependency audit (`pnpm audit`, from `low`; see `build-node`).
 3. Format check, lint and type check (`code-style-node`).
 4. Unit tests.
 5. Build.
