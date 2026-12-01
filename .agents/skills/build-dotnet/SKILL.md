@@ -54,6 +54,7 @@ The conventions every repository follows. This skill does not explain how MSBuil
 - **Every exception is the person's decision.** The usual cases are the packages that you or your organization publish (your own libraries and your contracts), and the fix for a known vulnerability. That fix is one that the audit already raises, or one that the publisher's release notes announce as a security fix. The release notes can announce the fix before the advisory database lists it (Microsoft's monthly .NET patches name their CVEs). A known vulnerability usually outweighs the hypothetical risk of a fresh version. An agent can propose an exception, with its reason. It never skips the wait alone, and never bumps silently. When the person accepts, the commit says why the version skipped the wait.
 - A dependency releasing patches in quick succession is the case the wait exists for: the next day's patch often fixes today's.
 - `dotnet package list --outdated` lists what can move (the older `dotnet list package --outdated` still works); every candidate still goes through the age check.
+- **Never write a version from memory.** Add or bump a package only when the person asks. Take the exact version from the feed (its nuget.org page, or the registration URL above), check its age, and write that version in `Directory.Packages.props`. A version that an agent remembers can be wrong, or newer than the wait allows.
 
 ## The audit gate
 
