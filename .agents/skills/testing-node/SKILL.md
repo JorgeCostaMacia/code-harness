@@ -5,10 +5,11 @@ description: >-
   `testing` skill for the why). Use when creating or reviewing the tests and
   checks of any Node or TypeScript project, with or without a framework, on
   the server or in the browser: Vitest for unit tests, test file layout and
-  names, fakes and fake timers, Playwright for browser tests against a
-  production build, accessibility with axe and the WCAG level that its tags
-  really check, keyboard, focus and focus order tests, and the order of the
-  gates in CI. A framework's skill adds how to mount its components.
+  names, test data (Object Mother), fakes and fake timers, Playwright for
+  browser, e2e or end-to-end tests against a production build,
+  accessibility with axe and the WCAG level that its tags really check,
+  keyboard, focus and focus order tests, and the order of the gates in CI.
+  A framework's skill adds how to mount its components.
 ---
 
 # Testing in Node and TypeScript
@@ -46,7 +47,21 @@ export default defineConfig({
 - Import `describe`, `test` and `expect` from `vitest`. Do not turn on `globals`: an explicit import shows where each name comes from and needs no global types.
 - A double is a hand-written fake first. Use `vi.fn()` or `vi.spyOn()` only for what you cannot control, or to assert an outbound call that is the behaviour itself.
 - When the code reads the clock or a timer, control it with `vi.useFakeTimers()` and `vi.setSystemTime()`. Restore the real timers in `afterEach`. A test that waits for real time is a flake.
-- CI runs `vitest run`. Plain `vitest` watches, and it never ends in CI.
+- CI runs `vitest run`, so the script does not depend on how Vitest detects CI.
+
+## Test data
+
+The Object Mother of `testing` is the default here too. A mother is a module of functions next to the tests that use it: `invoices.ts` beside the tests of the invoice code, or in a shared `test/` folder when several units use it.
+
+```ts
+export function overdueInvoice(overrides: Partial<Invoice> = {}): Invoice {
+  return { id: 'inv-1', amount: 100, dueDate: new Date('2026-01-01'), paid: false, ...overrides };
+}
+```
+
+- A function names a state (`overdueInvoice`, `paidInvoice`), not a field tweak.
+- The optional `overrides` argument is the builder: a test names only the fields that it varies (`overdueInvoice({ amount: 0 })`). Do not write a fluent builder type.
+- Each function returns a new object, so no test changes the data of another.
 
 ## Browser tests
 
@@ -108,7 +123,7 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 The gates run in this order, the cheap ones first. The format, lint and type checks of `code-style-node` run before any test.
 
 1. Install with the frozen lockfile.
-2. Dependency audit.
+2. Dependency audit (`pnpm audit --audit-level=low`, see `build-node`).
 3. Format check, lint and type check (`code-style-node`).
 4. Unit tests.
 5. Build.
