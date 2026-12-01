@@ -55,7 +55,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Skill | Use it when |
 | --- | --- |
-| [pnpm](.agents/skills/pnpm/SKILL.md) | You add, update or install Node.js packages, or set up a Node.js repo. |
+| [build-node](.agents/skills/build-node/SKILL.md) | You set up a Node.js repo, add, update or install its packages with pnpm, pin its Node version, or publish a package. |
 | [astro](.agents/skills/astro/SKILL.md) | You build or change a static website with Astro. |
 
 ## Install

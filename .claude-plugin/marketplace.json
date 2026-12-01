@@ -78,7 +78,7 @@
       },
       "license": "MIT",
       "skills": [
-        "./.agents/skills/pnpm",
+        "./.agents/skills/build-node",
         "./.agents/skills/astro"
       ]
     }

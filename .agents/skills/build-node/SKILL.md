@@ -1,22 +1,23 @@
 ---
-name: pnpm
+name: build-node
 description: >-
-  Package-management baseline for ANY Node.js work, frontend or backend —
-  use when creating or configuring a Node project, adding a package.json,
-  choosing a package manager, installing or updating dependencies (pnpm
-  itself included), scaffolding frontend apps or JS/TS tooling, setting up
-  CI for a Node repo, or publishing a package. It mandates pnpm 12 with
-  supply-chain hardening: dependency build scripts denied unless reviewed
-  (allowBuilds), a 3-day minimum release age enforced strictly, no exotic
-  transitive sources, pinned package manager and Node 26, frozen lockfile in
-  CI, no one-off dlx or npx downloads, packages published only by the
-  release pipeline, and the Prettier baseline every Node repo formats with
-  (120 columns, single quotes, Markdown one paragraph per line).
+  How a Node.js repository is built, installed and released with pnpm,
+  frontend or backend. Use when creating or configuring a Node project,
+  adding a package.json, choosing a package manager, installing or updating
+  dependencies (pnpm itself included), scaffolding frontend apps or JS/TS
+  tooling, setting up CI for a Node repo, or publishing a package. It
+  mandates pnpm 12 with supply-chain hardening: dependency build scripts
+  denied unless reviewed (allowBuilds), a 3-day minimum release age
+  enforced strictly, no exotic transitive sources, pinned package manager
+  and Node 26, frozen lockfile in CI, no one-off dlx or npx downloads, and
+  packages published only by the release pipeline.
 ---
 
-# pnpm — supply-chain hardened baseline
+# Building Node repositories
 
-Any Node project or tooling — front or back — uses **pnpm 12** with this configuration. Rationale: npm supply-chain attacks run through the install scripts of freshly published versions; this setup cuts both vectors.
+The conventions every Node repo follows, front or back: its dependencies through **pnpm 12**, its Node version, its scripts, the release age of what it installs, and publishing only from CI. Code style and its gates are `code-style-node`'s; tests are `testing-node`'s.
+
+Why pnpm and this configuration: npm supply-chain attacks run through the install scripts of freshly published versions. This setup cuts both vectors.
 
 ## Rules
 
@@ -62,23 +63,6 @@ allowBuilds:              # reviewed packages only: true runs its build scripts,
 ```
 
 Optional, stricter: `trustPolicy: no-downgrade` fails an install when a package's trust evidence (provenance, trusted publishing) drops below what its earlier releases had. That drop is the signature of a hijacked maintainer account. Exceptions go in `trustPolicyExclude` (`'pkg@1.2.3'`); ask the person before you add one.
-
-## Formatting baseline
-
-Every Node repo formats with Prettier, a devDependency like any other, with the same three options whatever the framework:
-
-```json
-{
-  "printWidth": 120,
-  "singleQuote": true,
-  "proseWrap": "never"
-}
-```
-
-- `printWidth: 120`, the same width as C#: Prettier's default is 80, and a framework that generates its own config (`ng new` sets 100) gets 120 instead.
-- `proseWrap: "never"` keeps one paragraph per line in every `.md` of the repo. Prettier joins a hand-wrapped paragraph, and the check stops one coming back.
-- A framework's own entries stay beside them: Astro's plugin and its `*.astro` parser override, Angular's `*.html` override.
-- `format` (`prettier --write .`) and `format:check` (`prettier --check .`) scripts; `format:check` runs in the CI gate. Put generated files (the build output, the lockfile) in `.prettierignore`.
 
 ## When scaffolding or updating
 
