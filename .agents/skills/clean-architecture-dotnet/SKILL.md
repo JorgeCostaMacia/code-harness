@@ -98,8 +98,8 @@ host.Run();
 
 | Piece | Name | Where | Published |
 | --- | --- | --- | --- |
-| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository, its own version | yes, a NuGet package per module |
-| The read model | `<Service>.Query` | its own repository, its own version | yes, one package |
+| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; the service's major, its own minor and patch | yes, a NuGet package per module |
+| The read model | `<Service>.Query` | its own repository; the service's major, its own minor and patch | yes, one package |
 | A shared kernel | `<Service>.Shared.<X>` | `src/` of the service | **never** — internal to the service |
 
 The service consumes its own contracts as a `PackageReference`, like any other consumer.

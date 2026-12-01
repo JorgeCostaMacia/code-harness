@@ -10,9 +10,9 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Plugin | What it holds |
 | --- | --- |
-| `principles` | Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, and logging. |
+| `principles` | Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging. |
 | `dotnet` | The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL. |
-| `bus` | Asynchronous messaging: the principles for any stack and broker, and their .NET realization with the JorgeCostaMacia.Bus family and its Kafka transport. |
+| `bus` | The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport. |
 | `node` | Node.js work: pnpm with supply-chain hardening (reviewed build scripts, minimum release age, no one-off downloads) and static websites built with Astro. |
 
 ### Skills in `principles`
@@ -24,6 +24,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 | [ddd](.agents/skills/ddd/SKILL.md) | You model a domain: aggregates, value objects, domain events and domain errors. |
 | [testing](.agents/skills/testing/SKILL.md) | You decide what to test, at which level, and how to write the tests. |
 | [logging](.agents/skills/logging/SKILL.md) | You add or review log lines, their levels and their structured properties. |
+| [messaging](.agents/skills/messaging/SKILL.md) | You design commands or events between services, or a consumer that must survive duplicates and retries. |
 
 ### Skills in `dotnet`
 
@@ -43,7 +44,6 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 
 | Skill | Use it when |
 | --- | --- |
-| [messaging](.agents/skills/messaging/SKILL.md) | You design commands or events between services, or a consumer that must survive duplicates and retries. |
 | [bus-dotnet](.agents/skills/bus-dotnet/SKILL.md) | You send, publish or handle messages in .NET with the JorgeCostaMacia.Bus family. |
 | [bus-kafka-dotnet](.agents/skills/bus-kafka-dotnet/SKILL.md) | A .NET service uses Kafka through the JorgeCostaMacia.Bus family: its topics, partitions, consumer groups and users. |
 

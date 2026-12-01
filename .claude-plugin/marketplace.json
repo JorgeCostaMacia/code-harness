@@ -3,12 +3,12 @@
   "owner": {
     "name": "Jorge Costa Maciá"
   },
-  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging) and their .NET realizations, asynchronous messaging, and Node.js with pnpm and Astro.",
+  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and Node.js with pnpm and Astro.",
   "plugins": [
     {
       "name": "principles",
       "source": "./",
-      "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, and logging.",
+      "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging.",
       "version": "1.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
@@ -20,7 +20,8 @@
         "./.agents/skills/clean-architecture",
         "./.agents/skills/ddd",
         "./.agents/skills/testing",
-        "./.agents/skills/logging"
+        "./.agents/skills/logging",
+        "./.agents/skills/messaging"
       ]
     },
     {
@@ -51,7 +52,7 @@
     {
       "name": "bus",
       "source": "./",
-      "description": "Asynchronous messaging: the principles for any stack and broker, and their .NET realization with the JorgeCostaMacia.Bus family and its Kafka transport.",
+      "description": "The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport.",
       "version": "1.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
@@ -59,7 +60,6 @@
       },
       "license": "MIT",
       "skills": [
-        "./.agents/skills/messaging",
         "./.agents/skills/bus-dotnet",
         "./.agents/skills/bus-kafka-dotnet"
       ],

@@ -34,7 +34,7 @@ The conventions every repo follows; how MSBuild itself works is the `dotnet-msbu
 ## Versions
 
 - **One `VersionPrefix`, in the root props**, versions what the repo delivers — the service's image, or every package of a library at once (lockstep). No project sets `<Version>`: it would override the prefix.
-- **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. A service repo never carries a second version inside it.
+- **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. Its **major is the service's**: a new major moves both repositories together. Its minor and patch are its own, and move when the piece changes. A service repo never carries a second version inside it.
 - SemVer: a feature is a minor, anything a consumer cannot see (tests, docs, a dependency bump) a patch, a breaking change a major. Never publish a version to the feed twice.
 
 ## Central Package Management
