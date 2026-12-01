@@ -47,5 +47,5 @@ A strict `style-src` blocks every `style="…"` attribute. The element then rend
 Astro does not escape the value of `set:html`. A value that holds markup from outside opens the page to cross-site scripting.
 
 - Use `set:html` only for HTML that is committed to the repo, or for HTML that went through an allow-list sanitizer. The sanitizer removes scripts, `on*` handlers, `style` attributes, and `javascript:` and `data:` URLs.
-- For JSON-LD, escape `<` as `<` before `set:html` (see [i18n-seo.md](i18n-seo.md)).
+- For JSON-LD, escape `<` as `\u003c` before `set:html` (see [i18n-seo.md](i18n-seo.md)).
 - In client code, never write variable data with `innerHTML`. Build the nodes and set `textContent`.

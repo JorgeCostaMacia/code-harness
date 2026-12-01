@@ -40,7 +40,7 @@ Search engines read the language links, the sitemap and the metadata of each pag
 
 ## JSON-LD
 
-- Build the structured data from the content collections. Escape `<` as `<`, so a value that holds `</script>` cannot close the block:
+- Build the structured data from the content collections. Escape `<` as `\u003c`, so a value that holds `</script>` cannot close the block:
 
   ```astro
   ---

@@ -6,7 +6,7 @@
 
 Agent skills for how code is written, for AI coding agents. You install them as a Claude Code plugin marketplace ([agentskills.io](https://agentskills.io) standard).
 
-Every skill lives once, in `.agents/skills/`, and the marketplace groups the skills into plugins by topic. The stack-agnostic skills (`ddd`, `testing`, `logging`…) hold the principles. Each `-dotnet` skill is their .NET realization. The `dotnet` plugin depends on `principles`, so its installation brings the principles that it builds on. Agents that read `.agents/skills/` directly, such as Cursor, can use the same skills without the marketplace.
+Every skill lives once, in `.agents/skills/`, and the marketplace groups the skills into plugins by topic. The stack-agnostic skills (`ddd`, `testing`, `logging`…) hold the principles. Each `-dotnet` skill is their .NET realization, and each `-node` skill their Node realization. The `dotnet` and `node` plugins depend on `principles`, so their installation brings the principles that they build on. Agents that read `.agents/skills/` directly, such as Cursor, can use the same skills without the marketplace.
 
 The skills for how work moves (git, pull requests, plans, guards, writing rules) are in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness).
 
