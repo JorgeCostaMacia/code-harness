@@ -69,7 +69,7 @@ export default defineConfig({
 
 - `webServer` starts the server that serves the build. Set the port and the command to the project's own.
 - `forbidOnly` fails CI when a `test.only` was committed, so the run cannot skip the rest in silence.
-- Abort every request to another host (`page.route((url) => url.origin !== origin, (route) => route.abort())`). A test then never depends on a third party.
+- Abort every request to another host. With `const origin = new URL(baseURL).origin`, call `page.route((url) => url.origin !== origin, (route) => route.abort())`. A test then never depends on a third party.
 - Find elements by role, label or text (`getByRole`, `getByLabel`), not by CSS class. A user finds them that way, and a style change does not break the test.
 - Use Playwright's assertions that wait (`await expect(locator).toBeVisible()`). Never wait for a fixed time.
 

@@ -90,7 +90,7 @@ Node strips the types of a `.ts` file and runs it without a build (scripts, conf
 
 - Write the extension in each relative import: `import { slugify } from './slugify.ts'`. Node does not guess it.
 - Use relative paths, not `tsconfig` `paths` aliases: Node fails on them. Use `#` subpath imports from `package.json` when you need an alias.
-- Write only syntax that Node can erase: no `enum`, no `namespace` with values, no parameter properties, no `import x = require()`. Turn on `erasableSyntaxOnly` and `rewriteRelativeImportExtensions` so the type check finds them first.
+- Write only syntax that Node can erase: no `enum`, no `namespace` with values, no parameter properties, no `import x = require()`. Turn on `erasableSyntaxOnly`, so the type check finds that syntax first. Turn on `rewriteRelativeImportExtensions` too, so a relative import with its `.ts` extension passes the type check.
 
 ## Names
 
