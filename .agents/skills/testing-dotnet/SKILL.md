@@ -54,7 +54,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
         await _container.StartAsync(TestContext.Current.CancellationToken);
 
         await using XContext context = NewContext();
-        foreach (string script in new string[] { "schema.sql", "tables.sql", "indexes.sql" })
+        foreach (string script in new string[] { "schema.sql", "tables.sql", "indexes.sql", "seed.sql" })
         {
             string sql = await File.ReadAllTextAsync(
                 Path.Combine(AppContext.BaseDirectory, "database", script),

@@ -64,7 +64,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 **Level 2 — use-case validity (preconditions) — [canon-adjacent]**
 
 - *"Is this correct object admissible **here, now**?"* Rules that need services or state: uniqueness against a store, referenced things existing, business-state conflicts. Not properties of the object — properties of the **system state at a moment** (the same email is valid today and a duplicate tomorrow).
-- **[our convention]** They live in **Application**, with injected dependencies, and reject with **domain errors** ("already exists"…). The canon puts them in a domain service (Vernon) or a Specification (Evans). We keep them in the use case, next to the load or insert that they guard. We extract a domain service only when the same check repeats. Where a data constraint backs the rule (a unique index), the application check gives the friendly error and the constraint gives the concurrency-proof guarantee.
+- **[our convention]** They live in **Application**, with injected dependencies, and reject with **domain errors** ("already exists"…). The canon puts them in a domain service (Vernon) or a Specification (Evans). We keep them in the use case, next to the load or insert that they guard. We extract a domain service only when the same check repeats. Where a data constraint backs the rule (a unique index), the application check gives the friendly error and the constraint gives the concurrency-proof guarantee. A uniqueness rule is a reason for an index; any other index needs a measured plan.
 - The litmus test: **if the rule needs a service, it's level 2** — a type's validator must stay pure.
 
 **How the rules are held — [our convention]**
