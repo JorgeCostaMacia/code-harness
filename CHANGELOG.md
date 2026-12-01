@@ -2,6 +2,10 @@
 
 What someone who installs these skills has to act on, newest first. Versions that only refined what a skill says are not listed.
 
+## 2.0.1
+
+The agents install only from the lockfile, also on your machine (`pnpm install --frozen-lockfile`). When the lockfile does not match `package.json`, they stop and tell you instead of regenerating it. They add or bump a package only when you ask, with the exact version and its age taken from the registry or the feed, never from memory.
+
 ## 2.0.0
 
 The skill `pnpm` is now `build-node`, the Node realization of build. Reinstall the `node` plugin, and replace any mention of the `pnpm` skill in your `AGENTS.md` with `build-node`. The `node` plugin adds `code-style-node` (Prettier, ESLint, strict TypeScript) and `testing-node` (Vitest, Playwright, axe), and now depends on `principles`. `astro` is rewritten: it reads environment variables through `astro:env` without `PUBLIC_` names, puts `noindex` on every build that is not in production mode, and no longer covers hosting, going live or consent. `messaging` moved from `bus` to `principles`; an installed `bus` still brings it.
