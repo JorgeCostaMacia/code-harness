@@ -11,8 +11,8 @@ description: >-
   destructureObjects for payloads, secret fields marked for masking
   ([NotLogged] or a destructuring transform), the exception as LogError's
   first argument, correlation properties in every scope, the
-  JorgeCostaMacia.Serilog pipeline packages, and minimum levels set in
-  configuration.
+  JorgeCostaMacia.Serilog pipeline packages, a 500 with only its code and
+  trace id, and minimum levels set in configuration.
 ---
 
 # Logging in .NET (Serilog)
@@ -103,6 +103,7 @@ The request and exception logging come from `JorgeCostaMacia.Http.Serilog` and `
 builder.Services.AddExceptionHandler<ExceptionHandler>();      // logs the exception once, maps it to ProblemDetails
 
 // ProgramApplication — order matters
+app.UseForwardedHeaders(new ForwardedHeadersOptions().WithDefaults()); // only behind a proxy that terminates TLS
 app.UseBodyBufferMiddleware();                                  // lets the request body be read for the log
 app.UseEnrichRequestMiddleware();                               // pushes the request's properties around the rest
 app.UseSerilogRequestLogging(options => options.WithDefaults());
@@ -116,7 +117,10 @@ app.UseAuthorization();
 
 **The request log wraps the exception handler and authorization**. Then it logs a failed request with the status it really got (400, 500), and it logs a refused one (401, 403) too. If the request log is inside the exception handler, it logs every failure as a 500. An endpoint handler logs nothing of its own: the request log is its line, with the status it answered and the properties the enrichers pushed.
 
+- **Forwarded headers come first** when the host is behind a proxy that terminates TLS (`JorgeCostaMacia.Http.ForwardedHeaders`). Then the request log records the client's address and scheme, not the proxy's.
 - **The request body goes only to a private log store**, like every payload (see `logging`). The HTTP logging library is expected to mask the `Authorization`, `Cookie` and `Set-Cookie` headers and every field marked for masking by default. A secret never reaches a line, in any store.
+- **A 500 returns only its code and the trace id**: never the exception's message or its stack trace. The exception goes to the log, where the trace id finds it.
+- This sample is the logging part of the pipeline. What the API's exposure adds (authentication by default, CORS, HSTS, a rate limiter) is in `clean-architecture-dotnet`.
 
 ### Bus hosts
 

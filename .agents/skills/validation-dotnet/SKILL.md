@@ -11,7 +11,8 @@ description: >-
   encodes: one validator and one exception per validated thing, per-call
   validators from DI or static Create() chains, composition with
   Include/SetValidator, every rule evaluated (no Cascade), the rule and
-  message conventions, and level-2 preconditions in Application with DI.
+  message conventions, input from outside the service always validated for
+  shape and size, and level-2 preconditions in Application with DI.
 ---
 
 # Validation in .NET (FluentValidation)
@@ -102,7 +103,9 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 When a boundary validates its input (an HTTP request, a query criterion), its validator runs **first** in the handler (`validator.ValidateAndThrow(request)`). The caller then gets the complete per-field report in one response. It speaks the framework's idiom: constructor injection, normal DI registration (`AddScoped<IValidator<XRequest>, XRequestValidator>()`), the container composes the graph. Same shape as everything else: `<X>Request` + `<X>RequestValidator` + `<X>RequestValidationException`.
 
-A boundary validator is **optional**. If the layer that owns the content validates it once, a boundary that only passes data on may validate only what its own infrastructure needs. Deserialization rejects a missing key only where the host turns on `RespectRequiredConstructorParameters`, which is off by default: an HTTP host sets it to `true` in `ConfigureHttpJsonOptions`. A message deserializer that leaves it off gives a missing key its default value. Don't add a request validator that duplicates a rule another layer owns.
+**Input from outside the service's own boundary is always validated** for shape and size: a public endpoint, a webhook, a partner's call. Every string gets a maximum length there, because the string base validator checks none. A public webhook also authenticates its sender (a signature or a token) before it reads the content.
+
+A boundary validator is **optional only between the service's own internal services**. There, if the layer that owns the content validates it once, a boundary that only passes data on may validate only what its own infrastructure needs. Deserialization rejects a missing key only where the host turns on `RespectRequiredConstructorParameters`, which is off by default: an HTTP host sets it to `true` in `ConfigureHttpJsonOptions`. A message deserializer that leaves it off gives a missing key its default value. Don't add a request validator that duplicates a rule another layer owns.
 
 ## Level 2 — preconditions in Application
 
