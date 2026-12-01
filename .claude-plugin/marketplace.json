@@ -80,6 +80,7 @@
       "skills": [
         "./.agents/skills/build-node",
         "./.agents/skills/code-style-node",
+        "./.agents/skills/testing-node",
         "./.agents/skills/astro"
       ]
     }
