@@ -40,7 +40,7 @@ entity
 ## Schemas and names
 
 - **One schema per bounded context**, never `public`: `ToTable("pedidos", "<schema>")`. Tables and columns in snake_case, constraints named (`pk_pedidos`).
-- The schema scripts are idempotent (`CREATE … IF NOT EXISTS`): schema, tables, indexes, the seed when the service has fixed rows (`seed.sql`, `INSERT … ON CONFLICT DO NOTHING`), then `migrations/`, each migration an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`. The order and who runs them: `efcore-dotnet`.
+- The four state scripts are idempotent (`CREATE … IF NOT EXISTS`): `schema.sql`, `tables.sql`, `indexes.sql`, and `seed.sql` for the fixed rows that the service needs (`INSERT … ON CONFLICT DO NOTHING`; a comment only, when it needs none). Then `migrations/`, each migration an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`. The order and who runs them: `efcore-dotnet`.
 - **String columns are `text`.** Postgres stores `text` and `varchar(n)` the same way. A bound in the type is a rule that the store enforces, with a `22001` instead of the typed `ValidationException`. A change to the bound is an `ALTER`. The rule lives in the value object's validator, and there is no `HasMaxLength` on a Postgres mapping — with an explicit `text` it does nothing.
 
 ## Indexes
