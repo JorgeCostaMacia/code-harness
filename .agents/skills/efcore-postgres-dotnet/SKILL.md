@@ -4,11 +4,11 @@ description: >-
   EF Core on PostgreSQL with Npgsql — the provider specifics on top of
   `efcore-dotnet`. Use when mapping or querying a Postgres store from EF Core:
   optimistic concurrency, date and time columns, the legacy timestamp
-  switch, precision, collation, schemas, indexes, or the Npgsql
-  registration. It encodes: xmin as a shadow row version, the legacy
-  timestamp switch with `timestamp without time zone` kept on purpose,
-  microsecond precision, the database collation, one schema per bounded
-  context, and indexes only on foreign keys.
+  switch, precision, schemas, indexes, or the Npgsql registration. It
+  encodes: xmin as a shadow row version, the legacy timestamp switch with
+  `timestamp without time zone` kept on purpose, microsecond precision, one
+  schema per bounded context, and indexes only on the id columns that
+  queries filter or join on and for uniqueness rules.
 ---
 
 # EF Core on PostgreSQL (Npgsql)
@@ -21,7 +21,7 @@ When writes to a row can race (concurrent consumers, see `messaging`), guard the
 
 ```csharp
 entity
-    .Property<uint>("Version")
+    .Property<uint>("RowVersion")
     .IsRowVersion();
 ```
 
@@ -37,13 +37,12 @@ entity
 - **Postgres keeps microseconds (6 decimal places); .NET carries 100 ns (7).** Postgres drops the seventh decimal of every date that the code writes, or sends as a parameter, so the date read back is not the date written. So truncate the dates that the code compares (a version guard, a sweep) to microseconds before you store them. Otherwise a redelivered `…4567` looks newer than the stored `…4560`. The truncation lives in the value object's conversion (see `ddd-dotnet`).
 - Test fixtures set the same switch before the first connection, or the suite runs under different rules than production.
 
-## Collation, schemas, names
+## Schemas and names
 
-- The model declares the database's collation — `modelBuilder.UseCollation("<the store's collation>")`, e.g. `"es_ES.UTF8"` — so ordering and comparisons agree with the store's.
 - **One schema per bounded context**, never `public`: `ToTable("pedidos", "<schema>")`. Tables and columns in snake_case, constraints named (`pk_pedidos`).
-- The schema scripts are idempotent (`CREATE … IF NOT EXISTS`) and run in order: schema, tables, indexes, then `migrations/`. The migrations run by version and not by name (`6.9.0` before `6.10.0`), each an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` (see `efcore-dotnet`).
+- The four state scripts are idempotent (`CREATE … IF NOT EXISTS`): `schema.sql`, `tables.sql`, `indexes.sql`, and `seed.sql` for the fixed rows that the service needs (`INSERT … ON CONFLICT DO NOTHING`; a comment only, when it needs none). Then `migrations/`, each migration an `ALTER TABLE … ADD COLUMN IF NOT EXISTS …`. The order and who runs them: `efcore-dotnet`.
 - **String columns are `text`.** Postgres stores `text` and `varchar(n)` the same way. A bound in the type is a rule that the store enforces, with a `22001` instead of the typed `ValidationException`. A change to the bound is an `ALTER`. The rule lives in the value object's validator, and there is no `HasMaxLength` on a Postgres mapping — with an explicit `text` it does nothing.
 
 ## Indexes
 
-**Index only the foreign keys**, with plain ascending `(col)` indexes. Measurements showed that indexes on flag columns (`meta_active`) are useless: if most rows share a value, the planner scans anyway. Don't add them. Any other index needs a measured query plan that uses it.
+**Index the id columns that queries filter or join on, and the unique indexes that back a uniqueness rule. Any other index needs a measured plan.** An id column gets its index whether or not a foreign key declares it. Use plain ascending `(col)` indexes. A unique index is the guarantee behind a uniqueness rule that the use case also checks (see `validation-dotnet`). Measurements showed that indexes on flag columns (`meta_active`) are useless: if most rows share a value, the planner scans anyway. Do not add them. Any other index needs a measured query plan that uses it.

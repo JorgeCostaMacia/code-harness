@@ -1,7 +1,7 @@
 ---
 name: code-style-dotnet
 description: >-
-  How C# is written — the house style every .NET repo enforces. Use when
+  How C# is written — the house style every .NET repository enforces. Use when
   writing, generating or reviewing any C# code: declarations, object
   creation, collections, braces, parameter and argument lists, naming,
   modifiers, null checks, comments, file encoding and line endings, or when
@@ -26,10 +26,10 @@ Microsoft's own C# conventions recommend `var` where the type is evident, the co
 - **No target-typed `new()`** — `new PedidosExtractService(context)`, never `new(context)`. The analyzer can't flag it; a CI grep guard does:
 
   ```bash
-  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test | grep -vE ': new\(\)'
+  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test | grep -vE '\bwhere\b[^=]*\bnew\(\)'
   ```
 
-  (`: new()` — the generic constraint — is the one allowed form.)
+  (`new()` in a `where` constraint — `where T : new()`, `where T : class, new()` — is the one allowed form.)
 - **No collection expressions** `[]`, no implicit `new[] { … }`: `new List<string>()`, `new string[] { "a", "b" }`, `Array.Empty<T>()`, `ImmutableList.Create(...)`. The first grep catches `new[]`. A second one catches `[…]` in two shapes. The first shape is a `[` opened right after `=`, `=>`, `return`, `(` or `,` and closed before `;`, `,` or `)`. The second is a `[` left at the end of an assignment or alone on its line (a multi-line one, Allman style). Attributes, indexers, array types and list patterns never match it:
 
   ```bash
@@ -46,7 +46,7 @@ Microsoft's own C# conventions recommend `var` where the type is evident, the co
   | --- | --- |
   | A method or constructor **declaration** with two or more parameters | **Vertical always**, even when it fits — except a pair that is the thing itself (a range's `start` and `end`, a context's `services` and `configuration`) |
   | The **construction** of a message, event, exception or domain object: `new …Event(…)`, an exception's `) : base(…)`, `Create(…)` / `From(…)` | **Vertical always**, even when it fits: these are the lists that grow, so adding a field changes one line |
-  | Any other call, initializer or boolean chain — infrastructure base calls included (a converter's, a worker's), and the fixed metadata a message record hands to its base — a bus message's `) : base(aggregateId, aggregateCorrelationId, aggregateOccurredAt, aggregateConsumers)`, an HTTP request's or response's tracing ids — which no field ever joins | **By width**: one line when it fits in 120, vertical when it doesn't (`Send(commands, transport, token)` and `PushProperty(name, value)` stay on their line) |
+  | Any other call, initializer or boolean chain | **By width**: one line when it fits in 120, vertical when it doesn't. This includes the base calls of infrastructure (a converter's, a worker's) and fixed metadata that no field ever joins: a bus message's `) : base(aggregateId, aggregateCorrelationId, aggregateOccurredAt, aggregateConsumers)`, the tracing ids of an HTTP request or response. `Send(commands, transport, token)` and `PushProperty(name, value)` stay on their line. |
 
   If a **one-parameter** declaration does not fit, break it before its `=>` (or its `: base(…)`) and keep the parameter on its line. One parameter is not a list: only a signature that still overflows puts the parameter on a line of its own. A single expression with no natural break (a route constant, an interpolated string) may exceed the width. **Comments follow the same width**: split a `///` or `//` line over 120 at a word boundary, with the same prefix and indentation. The content of a `<code>` block is the exception. No tool enforces any of this, because `dotnet format` doesn't wrap. So it is the job of whoever writes the code, generators included. CSharpier is the mechanical version, but it collapses whatever fits its width: adopt it only if you accept that.
 - Expression-bodied members (`=>`) for one-liners; a block when there is more than one statement.
@@ -78,7 +78,7 @@ The `.editorconfig` turns these into build errors. This section states them only
 
 - A comment says what the code **cannot**: a non-obvious constraint, why you rejected the obvious approach, what breaks if this changes. A comment restating the line above it is worse than none — it reads as authoritative and rots.
 - No commented-out code — except a deliberately disabled registration that an operator uncomments by hand, with the comment saying when and why.
-- **Doc XML only where there are outside consumers**: a library ships it (`GenerateDocumentationFile`, `CS1591` an error); an application doesn't.
+- **Doc XML only where there are outside consumers**: a library ships it (`GenerateDocumentationFile`, `CS1591` an error); an application doesn't, and neither does a contracts package, whose consumers are the organization's own services: `CS1591` would only buy comments that restate the names they sit on.
 - Comments, docs and commit messages in English.
 
 ## Files
@@ -91,4 +91,4 @@ The `.editorconfig` turns these into build errors. This section states them only
 ## The gates
 
 - `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`, `AnalysisLevel latest`, `Nullable enable` — the build has **zero warnings**, and stays that way.
-- **No `NoWarn`, no `#pragma warning disable`.** Fix the warning, or change the rule for the whole repo in `.editorconfig` with a reason. Never silence it at one site.
+- **No `NoWarn`, no `#pragma warning disable`.** Fix the warning, or change the rule for the whole repository in `.editorconfig` with a reason. Never silence it at one site.

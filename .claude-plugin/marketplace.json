@@ -3,13 +3,13 @@
   "owner": {
     "name": "Jorge Costa Maciá"
   },
-  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging) and their .NET realizations, asynchronous messaging, and Node.js with pnpm and Astro.",
+  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and their Node.js realizations with Astro.",
   "plugins": [
     {
       "name": "principles",
       "source": "./",
-      "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, and logging.",
-      "version": "1.0.0",
+      "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging.",
+      "version": "2.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
@@ -20,14 +20,15 @@
         "./.agents/skills/clean-architecture",
         "./.agents/skills/ddd",
         "./.agents/skills/testing",
-        "./.agents/skills/logging"
+        "./.agents/skills/logging",
+        "./.agents/skills/messaging"
       ]
     },
     {
       "name": "dotnet",
       "source": "./",
       "description": "The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL.",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
@@ -51,15 +52,14 @@
     {
       "name": "bus",
       "source": "./",
-      "description": "Asynchronous messaging: the principles for any stack and broker, and their .NET realization with the JorgeCostaMacia.Bus family and its Kafka transport.",
-      "version": "1.0.0",
+      "description": "The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport.",
+      "version": "2.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
       },
       "license": "MIT",
       "skills": [
-        "./.agents/skills/messaging",
         "./.agents/skills/bus-dotnet",
         "./.agents/skills/bus-kafka-dotnet"
       ],
@@ -70,16 +70,21 @@
     {
       "name": "node",
       "source": "./",
-      "description": "Node.js work: pnpm with supply-chain hardening (reviewed build scripts, minimum release age, no one-off downloads) and static websites built with Astro.",
-      "version": "1.0.0",
+      "description": "The Node.js realization of the principles: the build with pnpm and supply-chain hardening, the TypeScript code style (Prettier, ESLint, strict types), testing with Vitest and Playwright, and Astro sites.",
+      "version": "2.0.0",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
       },
       "license": "MIT",
       "skills": [
-        "./.agents/skills/pnpm",
+        "./.agents/skills/build-node",
+        "./.agents/skills/code-style-node",
+        "./.agents/skills/testing-node",
         "./.agents/skills/astro"
+      ],
+      "dependencies": [
+        "principles"
       ]
     }
   ]

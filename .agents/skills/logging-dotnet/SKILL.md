@@ -8,9 +8,11 @@ description: >-
   services, consumers or jobs, or configuring Serilog. It encodes: the
   message as GetType().Name, LogContext.PushProperty for single statements
   and one PushProperties helper per class when the same set serves several,
-  destructureObjects for payloads, the exception as LogError's first
-  argument, correlation properties in every scope, the JorgeCostaMacia.Serilog
-  pipeline packages, and minimum levels set in configuration.
+  destructureObjects for payloads, secret fields marked for masking
+  ([NotLogged] or a destructuring transform), the exception as LogError's
+  first argument, correlation properties in every scope, the
+  JorgeCostaMacia.Serilog pipeline packages, a 500 with only its code and
+  trace id, and minimum levels set in configuration.
 ---
 
 # Logging in .NET (Serilog)
@@ -71,6 +73,7 @@ using (PushProperties(request, correlationId))
 
 - `PropertyEnricher` lives in `Serilog.Core.Enrichers`; `LogContext.Push` takes them all and returns one disposable.
 - **`destructureObjects: true`** for a complex payload — logged as a structured object, not its `ToString()`.
+- **Mark every secret field so that the log masks it.** This is the rule, not an option: a secret never reaches a line, in any store (see `logging`). A secret field of a request or a message (a password, a token, an API key, a connection string) carries `[NotLogged]` or `[LogMasked]` from `Destructurama.Attributed`, and the host's logger configuration adds `.Destructure.UsingAttributes()`. For a type that you cannot mark, the host registers a destructuring transform (`.Destructure.ByTransforming<T>(…)`) that leaves the secret out. Without one of the two, `destructureObjects: true` logs every field. A project without a private log store marks the personal fields the same way.
 - **`AggregateId` and `CorrelationId` in every scope**, under those names, so every service's lines join on them.
 - If another library in the project ships its own `LogContext`, alias Serilog's: `using LogContext = Serilog.Context.LogContext;`.
 
@@ -100,6 +103,7 @@ The request and exception logging come from `JorgeCostaMacia.Http.Serilog` and `
 builder.Services.AddExceptionHandler<ExceptionHandler>();      // logs the exception once, maps it to ProblemDetails
 
 // ProgramApplication — order matters
+app.UseForwardedHeaders(new ForwardedHeadersOptions().WithDefaults()); // only behind a proxy that terminates TLS
 app.UseBodyBufferMiddleware();                                  // lets the request body be read for the log
 app.UseEnrichRequestMiddleware();                               // pushes the request's properties around the rest
 app.UseSerilogRequestLogging(options => options.WithDefaults());
@@ -113,9 +117,14 @@ app.UseAuthorization();
 
 **The request log wraps the exception handler and authorization**. Then it logs a failed request with the status it really got (400, 500), and it logs a refused one (401, 403) too. If the request log is inside the exception handler, it logs every failure as a 500. An endpoint handler logs nothing of its own: the request log is its line, with the status it answered and the properties the enrichers pushed.
 
+- **Forwarded headers come first** when the host is behind a proxy that terminates TLS (`JorgeCostaMacia.Http.ForwardedHeaders`). Then the request log records the client's address and scheme, not the proxy's.
+- **The request body goes only to a private log store**, like every payload (see `logging`). The HTTP logging library is expected to mask the `Authorization`, `Cookie` and `Set-Cookie` headers and every field marked for masking by default. A secret never reaches a line, in any store.
+- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). The exception goes to the log.
+- This sample is the logging part of the pipeline. What the API's exposure adds (authentication by default, CORS, HSTS, a rate limiter) is in `clean-architecture-dotnet`.
+
 ### Bus hosts
 
-The bus pipeline logs a failed message and its retry or parking. Its own lines already carry the message `Body`, because the bus's logger pushes it into the context. So a handler logs only its own success line, with its parameters and counts, and never the payload again. It lets an exception propagate: a second log of the exception in the handler would log one failure twice.
+The bus pipeline logs a failed message, its retry and its parking. The payload is required on those lines, and recommended on the success line (see `logging`). It goes only to a private log store, and its secret fields are marked so that the log masks them (see *Properties* above). The bus transports push the message `Body` into the log context of the whole delivery, so every line of a delivery carries it: the pipeline's lines, and the handler's own success line too. A handler therefore never logs the payload itself. It logs only its own success line, with its parameters and counts. It lets an exception propagate: a second log of the exception in the handler would log one failure twice.
 
 ## Configuration
 

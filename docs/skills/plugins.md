@@ -1,6 +1,6 @@
 # Layout and plugins
 
-Every skill lives once in this repo. The marketplace groups the skills into a few plugins that a person installs by topic. Those plugins hold no files of their own: they only list the skills that they include.
+Every skill lives once in this repository. The marketplace groups the skills into a few plugins that a person installs by topic. Those plugins hold no files of their own: they only list the skills that they include.
 
 ## Layout
 
@@ -23,7 +23,7 @@ The plugins are `principles`, `dotnet`, `bus` and `node`.
 - **Every skill belongs to exactly one plugin.** A new skill goes into the plugin of its topic, or into a new plugin when no topic fits.
 - **The folder name and the skill's `name` are the same.**
 - **A file that a skill links to lives inside its own folder**, with a relative link (`references/template.md`). Never link into the folder of another skill: a skill must make sense alone.
-- **The README lists every plugin and every skill,** with the same descriptions as the marketplace and the skills' frontmatter.
+- **The README lists every plugin and every skill.** A plugin has the description of its marketplace entry. A skill has one short sentence that says when to use it ("You want to…"). Its frontmatter holds the full description that the agent reads.
 
 ## Why
 

@@ -6,7 +6,7 @@ description: >-
   xUnit v3 on Microsoft.Testing.Platform, test project layout and shared
   test props, InternalsVisibleTo, test naming, cancellation tokens in tests
   (xUnit1051), Testcontainers fixtures and collections, building the test
-  database from the repo's own scripts, test-data helpers, the host
+  database from the repository's own scripts, test-data helpers, the host
   composition test, WebApplicationFactory host tests with hand-written fakes,
   and running the suites. It encodes the stack, the layout, the fixture
   patterns and the conventions that keep suites deterministic.
@@ -18,15 +18,7 @@ The .NET *how* of `testing` (load it for the *why*). xUnit v3 is the framework; 
 
 ## The stack
 
-- **xUnit v3** (`xunit.v3`, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform**. A root `global.json` selects the runner:
-
-  ```json
-  {
-    "test": {
-      "runner": "Microsoft.Testing.Platform"
-    }
-  }
-  ```
+- **xUnit v3** (`xunit.v3`, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform**, which the root `global.json` selects as the test runner (see `build-dotnet`).
 
   A test project is an executable (`<OutputType>Exe</OutputType>`), so every suite can also run on its own.
 - **Testcontainers** for real infrastructure (`Testcontainers.PostgreSql`, `.MariaDb`, `.Kafka`…), **`Microsoft.AspNetCore.Mvc.Testing`** for HTTP hosts.
@@ -48,26 +40,38 @@ The .NET *how* of `testing` (load it for the *why*). xUnit v3 is the framework; 
 
 Pass **`TestContext.Current.CancellationToken`** to every async call a test makes — the run's own token, so an aborted run stops its queries. Analyzer **xUnit1051** flags a call that omits it (an error under `TreatWarningsAsErrors`).
 
-xUnit1051 only sees calls written in a test method. A helper that calls the code under test takes the token as a **required** parameter (no `= default`) and passes it on. Otherwise, propagation stops silently at exactly the seam that every test goes through. The token is required and **last**, so such a helper has no optional parameter. C# puts the optionals after every required one (`CS1737`), and the token does not move. That is CA1068's rule, which the repo holds by convention: the gates don't enforce it. Variation lives in the mother instead — see *Test data*.
+xUnit1051 only sees calls written in a test method. A helper that calls the code under test takes the token as a **required** parameter (no `= default`) and passes it on. Otherwise, propagation stops silently at exactly the seam that every test goes through. The token is required and **last**, so such a helper has no optional parameter. C# puts the optionals after every required one (`CS1737`), and the token does not move. That is CA1068's rule, which the repository holds by convention: the gates don't enforce it. Variation lives in the mother instead — see *Test data*.
 
 ## Integration tests on real infrastructure — Testcontainers
 
 ```csharp
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16").Build(); // the major that production runs
 
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync(TestContext.Current.CancellationToken);
 
         await using XContext context = NewContext();
-        foreach (string script in new string[] { "schema.sql", "tables.sql", "indexes.sql" })
+        foreach (string script in new string[] { "schema.sql", "tables.sql", "indexes.sql", "seed.sql" })
         {
             string sql = await File.ReadAllTextAsync(
                 Path.Combine(AppContext.BaseDirectory, "database", script),
                 TestContext.Current.CancellationToken);
             await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
+        }
+
+        // The migrations run after the state, by version (6.9.0 before 6.10.0), not by name.
+        string migrations = Path.Combine(AppContext.BaseDirectory, "database", "migrations");
+        if (Directory.Exists(migrations))
+        {
+            foreach (string script in Directory.GetFiles(migrations, "*.sql")
+                .OrderBy(f => Version.Parse(Path.GetFileNameWithoutExtension(f))))
+            {
+                string sql = await File.ReadAllTextAsync(script, TestContext.Current.CancellationToken);
+                await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
+            }
         }
     }
 
@@ -89,7 +93,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>;
 ```
 
-- **The schema comes from the repo's own scripts**, never from `EnsureCreated`. `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
+- **The schema comes from the repository's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in version order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
 - **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely.
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.
@@ -145,4 +149,4 @@ This test catches a registration that does not resolve, or a scoped service that
 
 ## Running
 
-`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests.exe` directly — same tests, same exit code.
+`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests` directly (`<Project>.Tests.exe` on Windows, or `dotnet <Project>.Tests.dll` on any system) — same tests, same exit code.

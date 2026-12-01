@@ -8,21 +8,21 @@ Each principle below: what it really claims, how to check it, and when applying 
 
 **Check:** describe the unit in one sentence without "and"/"or". List who asks for changes to it; more than one distinct source of change pressure → split along that line.
 
-**Don't overdo it:** responsibility ≠ "does one method call". A cohesive unit may have many methods serving one concern. Splitting one concern across five files *creates* shotgun surgery — the exact disease SRP fights.
+**Don't overdo it:** responsibility ≠ "does one method call". A cohesive unit may have many methods serving one concern. Splitting one concern across five files *creates* shotgun surgery, the exact problem that SRP prevents.
 
 ## Open/Closed (OCP)
 
-**Claim:** where variation is *expected*, design so that you add new variants by adding code (a new class, strategy or handler), not by editing a growing conditional.
+**Claim:** where variation is *expected*, add a new variant with new code (a new class, strategy or handler). Do not edit a growing conditional.
 
 **Check:** find the `switch`/`if-else` chains over a type/kind. If the same chain appears in several places, or new kinds arrive regularly → replace with polymorphism/registration (one new file per new kind).
 
-**Don't overdo it:** a `switch` that exists in ONE place over a stable set is *simpler* than a strategy hierarchy. OCP is an investment — pay it where change actually happens, not everywhere it theoretically could.
+**Don't overdo it:** a `switch` that exists in ONE place over a stable set is *simpler* than a strategy hierarchy. OCP has a cost. Pay it where change actually happens, not everywhere that change could happen in theory.
 
 ## Liskov Substitution (LSP)
 
 **Claim:** anything implementing an abstraction must honor its contract — no stronger preconditions, no weaker postconditions, no surprise exceptions, no "not supported" methods.
 
-**Check:** for each implementation ask "could this surprise a caller that holds the abstraction?" A subtype that throws `NotSupportedException`, ignores a parameter, or returns null where the base never did → the hierarchy is wrong.
+**Check:** for each implementation, ask: "could this surprise a caller that holds the abstraction?" If a subtype throws a "not supported" error, ignores a parameter, or returns null where the base never did, the hierarchy is wrong.
 
 **Fix direction:** don't patch the caller with type checks; fix the abstraction (split it — see ISP) or use composition instead of inheritance.
 
@@ -30,7 +30,7 @@ Each principle below: what it really claims, how to check it, and when applying 
 
 **Claim:** no client should have to depend on members it does not use.
 
-**Check:** implementations with empty/throwing members, or callers importing a wide interface to call one method → split into role interfaces (reader vs writer, query vs command).
+**Check:** look for implementations with empty or throwing members, and for callers that import a wide interface to call one method. Split those into role interfaces (reader vs writer, query vs command).
 
 **Don't overdo it:** one interface per method is fragmentation. Split along *client roles*, not method count.
 
