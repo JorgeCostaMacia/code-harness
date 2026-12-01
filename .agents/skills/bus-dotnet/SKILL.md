@@ -1,18 +1,20 @@
 ---
 name: bus-dotnet
 description: >-
-  The .NET realization of the messaging principles with the
-  JorgeCostaMacia.Bus family — what is the same whatever the transport (see
-  the `messaging` skill for the why; the transport's own mechanics live in
-  a transport skill of its own, such as `bus-kafka-dotnet`). Use when writing or reviewing
-  message records, command handlers and event subscribers, sending and
-  publishing, the retry ladder and its exclude list, the Quartz retry store,
-  the contracts package's bus maps, or the host's bus composition. It
-  encodes: Command/Event sealed records with their two constructors,
+  How a .NET service sends, publishes and consumes messages with the
+  JorgeCostaMacia.Bus family, whatever the transport. Use when writing or
+  reviewing a command or an event record, a command handler, an event
+  subscriber or any other consumer, sending or publishing from a handler,
+  the retry ladder and its exclude list, the Quartz retry store, the routes
+  and the producer, admin and consumer maps of a contracts package, the
+  host's bus composition, or a new field in a contract. It encodes:
+  Command/Event sealed records with their two constructors, a new field
+  nullable first, the contracts package that shares the service's major,
   CommandHandler<T>/EventSubscriber<T> as thin adapters, IBus Send/Publish
   with the incoming transport, the standard backoff with ValidationException
-  excluded, retries parked in Quartz and run by a separate jobs worker, route and handler
-  naming, and the producer/admin/consumer maps.
+  excluded, retries scheduled in Quartz and run by a separate jobs worker,
+  and route and handler naming. The why is in `messaging`; the Kafka
+  specifics are in `bus-kafka-dotnet`.
 ---
 
 # The bus in .NET (JorgeCostaMacia.Bus)
@@ -111,7 +113,7 @@ ImmutableList<Type> exclude = ImmutableList.Create(typeof(ValidationException));
 
 - **`ValidationException` (the shared base, `JorgeCostaMacia.DDD.Exception`'s) is always excluded**: the bus parks a malformed message at once and never retries it. FluentValidation's own `ValidationException` is not that base: a validator that doesn't override `RaiseValidationException` throws the wrong one, and its message climbs the ladder. A concurrency failure is *not* excluded — the retry re-decides against the current state. A consumer whose write is not idempotent also excludes the `ExistException` a retry cannot change (see `messaging`).
 - A step of `TimeSpan.Zero` requeues at once; a positive one is **scheduled** through the retry store.
-- **The retry store is Quartz**: `AddQuartz(q => q.WithPostgresDefaults(<scheduler>, <connection name>, <table prefix>))` plus `AddRetryContext()` from `JorgeCostaMacia.Bus.<Transport>.Retry.Quartz`. `WithPostgresDefaults` comes from `JorgeCostaMacia.Quartz`. Every service that parks retries shares one scheduler name and one store. A service **only parks** retries: it never adds `AddQuartzHostedService`. A **separate jobs worker**, on the same scheduler and store, starts the scheduler and fires the retries. So a deploy of a service never changes who runs the retries. Without a retry store, the bus cannot schedule a delayed retry and parks the message as terminal.
+- **The retry store is Quartz**: `AddQuartz(q => q.WithPostgresDefaults(<scheduler>, <connection name>, <table prefix>))` plus `AddRetryContext()` from `JorgeCostaMacia.Bus.<Transport>.Retry.Quartz`. `WithPostgresDefaults` comes from `JorgeCostaMacia.Quartz`. Every service that schedules retries shares one scheduler name and one store. A service **only schedules** retries: it never adds `AddQuartzHostedService`. A **separate jobs worker**, on the same scheduler and store, starts the scheduler and fires the retries. So a deploy of a service never changes who runs the retries. Without a retry store, the bus cannot schedule a delayed retry and parks the message as terminal.
 
 ## Routes and the maps
 

@@ -4,14 +4,18 @@ description: >-
   The .NET realization of clean architecture (see the `clean-architecture`
   skill for the principles): how a .NET service is packaged and composed.
   Use when creating or reviewing a .NET solution's structure, adding a
-  module (bounded context) or a project, deciding what is public or
+  module (bounded context) or a project, adding a use case (an Application
+  service), an endpoint or a bus handler, deciding what is public or
   internal, registering a module's services, wiring the host's
   ProgramBuilder/ProgramApplication, or placing contracts, read models and
   shared kernels. It encodes: one project per module with the layer folders
   it needs, internal by default with one public *Context per module, the
-  static Add<Module>Context / Map<Module>…Context composition, the host as
-  composition only, the published pieces (Contracts, Query) and the internal
-  Shared kernels, the reserved segments, and the composition test.
+  static Add<Module>Context / Map<Module>…Context composition, use-case
+  services as concrete scoped classes that take primitives and return what
+  the adapter sends, the host as composition only, the published pieces
+  (Contracts, Query) in repositories of their own that share the service's
+  major, the internal Shared kernels, the reserved segments, and the
+  composition test.
 ---
 
 # Clean architecture in .NET

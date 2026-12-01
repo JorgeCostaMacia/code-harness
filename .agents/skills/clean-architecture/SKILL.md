@@ -10,13 +10,12 @@ description: >-
   language or framework. It encodes the four layers living inside each
   bounded context, the inward dependency rule, ports for genuinely external
   capabilities, and the name mapping to Evans, Uncle Bob, Microsoft and
-  Jason Taylor. Sections are marked [canon] or [our convention]; packaging
-  and concrete realization live in the stack skills.
+  Jason Taylor. Packaging and concrete realization live in the stack skills.
 ---
 
 # Clean architecture (with hexagonal boundaries)
 
-Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Packaging and concrete realization (projects, DI wiring, file layout) belong to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, question the rule.**
+Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Packaging and concrete realization (projects, DI wiring, file layout) belong to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## What each canon contributes
 

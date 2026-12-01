@@ -1,17 +1,20 @@
 ---
 name: efcore-dotnet
 description: >-
-  EF Core conventions for any provider — how the domain model maps to a
-  relational store and how it is queried and saved. Use when writing or
-  reviewing a DbContext mapping, mapping value objects, keys or dates,
-  writing LINQ predicates over value objects, filtering by date, passing
-  cancellation tokens to queries and saves, or testing a mapping against the
-  real schema. It encodes: value objects as ComplexProperty over .Value,
-  keys as primitives or value-converted VOs, explicit column names, what a
-  column's DateTimeKind means stated in the mapping, `!= null` inside
+  EF Core conventions for any provider: how the domain model maps to a
+  relational store, how it is queried and saved, and how a live schema
+  changes. Use when writing or reviewing a DbContext or its mapping, mapping
+  value objects, keys or dates, adding a column or a table, writing a
+  migration, writing LINQ predicates over value objects, filtering by date,
+  passing cancellation tokens to queries and saves, or testing a mapping
+  against the real schema. It encodes: value objects as ComplexProperty over
+  .Value, keys as primitives or value-converted VOs, explicit column names,
+  what a column's DateTimeKind means stated in the mapping, `!= null` inside
   expression trees, sargable half-open date ranges, the token on every call
-  (and the FindAsync trap), writes through the tracked entity, a fresh context per step, and the schema built
-  from the real scripts. Provider specifics live in the provider's skill.
+  (and the FindAsync trap), writes through the tracked entity, a fresh
+  context per step, the schema built from the real scripts, and idempotent
+  migrations that the person runs by hand, in version order. On PostgreSQL,
+  also load `efcore-postgres-dotnet`.
 ---
 
 # EF Core in .NET
@@ -75,4 +78,4 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 
 The schema is the repository's own scripts, the ones that production runs. It is never `EnsureCreated`, which builds whatever the model says and so agrees with any mapping. Integration tests build their database from those scripts (see `testing-dotnet`); a column the mapping names but the table lacks fails there, not in production.
 
-The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<version>.sql`. Name it after the release that needs it, and list it in the notes of that release. Run it by hand on every environment **before** that version deploys. Nothing runs it for you, because the service's user has no DDL. The migrations are idempotent, so you can always run the whole folder, in **version** order. Do not use name order, which puts `6.10.0.sql` before `6.9.0.sql` (the fixture sorts by `Version.Parse` of the file name). The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it. `dotnet ef migrations script --idempotent` may *generate* the file.
+The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<version>.sql`. Name it after the release that needs it, and list it in the notes of that release. The person who deploys runs it by hand on every environment **before** that version deploys: nothing runs it for them. An agent never runs a migration, or any DDL, against a shared database: it writes the file and gives the person the command. The migrations are idempotent, so you can always run the whole folder, in **version** order. Do not use name order, which puts `6.10.0.sql` before `6.9.0.sql` (the fixture sorts by `Version.Parse` of the file name). The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it. `dotnet ef migrations script --idempotent` may *generate* the file.

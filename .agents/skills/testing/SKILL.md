@@ -16,7 +16,7 @@ description: >-
 
 # Testing & TDD (principles)
 
-Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Where test files live and which framework/tooling to use is each stack skill's decision. **Rules get revised, not forced: if one fights the reality of a project, question the rule.**
+Canon-anchored: sections marked **[canon]** state the standard; **[our convention]** marks deliberate positions, each with its why. Where test files live and which framework/tooling to use is each stack skill's decision. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## Done means tested — [our convention]
 

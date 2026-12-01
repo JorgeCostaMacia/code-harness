@@ -1,17 +1,18 @@
 ---
 name: build-dotnet
 description: >-
-  How a .NET repository is built, versioned and restored — the house
-  conventions on top of MSBuild and NuGet. Use when creating a repo or a
-  project, editing Directory.Build.props, Directory.Packages.props or a
-  .csproj, adding or bumping a package, versioning a release, packing a
-  library, configuring the private feed, or when a restore or a build fails
-  on the audit gate. It encodes: the three-tier Directory.Build.props, one
-  VersionPrefix per repo (and the separately released piece that keeps its
-  own), Central Package Management, a three-day minimum age for third-party
-  versions, the NuGet vulnerability audit as a build gate, global.json,
-  packing metadata for libraries, and a nuget.config that holds no
-  credentials.
+  How a .NET repository is built, versioned, packed and restored — the
+  house conventions on top of MSBuild and NuGet. Use when creating a repo or
+  a project, editing Directory.Build.props, Directory.Packages.props or a
+  .csproj, adding, bumping or updating a package, versioning a release,
+  packing or publishing a NuGet package, configuring nuget.config or a
+  private feed, or when a restore or a build fails on the audit gate. It
+  encodes: the three-tier Directory.Build.props, one VersionPrefix per repo
+  (a contracts or read-model repo shares the service's major and keeps its
+  own minor and patch), Central Package Management, a three-day minimum age
+  for third-party versions, the NuGet vulnerability audit as a build gate,
+  global.json, packing metadata for libraries, packages published only by
+  the pipeline, and a nuget.config that holds no credentials.
 ---
 
 # Building .NET repositories
@@ -36,6 +37,7 @@ The conventions every repo follows; how MSBuild itself works is the `dotnet-msbu
 - **One `VersionPrefix`, in the root props**, versions what the repo delivers — the service's image, or every package of a library at once (lockstep). No project sets `<Version>`: it would override the prefix.
 - **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. Its **major is the service's**: a new major moves both repositories together. Its minor and patch are its own, and move when the piece changes. A service repo never carries a second version inside it.
 - SemVer: a feature is a minor, anything a consumer cannot see (tests, docs, a dependency bump) a patch, a breaking change a major. Never publish a version to the feed twice.
+- **Only the pipeline publishes.** A version reaches the feed only through the repo's release workflow in CI. Never push a package to a feed (`dotnet nuget push`). If the person asks for a push, point them to the release workflow.
 
 ## Central Package Management
 
@@ -48,7 +50,7 @@ The conventions every repo follows; how MSBuild itself works is the `dotnet-msbu
 - **A third-party version lands only once it is three days old.** Within that window, someone usually detects a trojanized release from a hijacked account, and the registry pulls it. `pnpm` applies the same rule with `minimumReleaseAge`, but NuGet has no setting for it. So check the age when you bump: the version's date is on its nuget.org page, or `published` in `https://api.nuget.org/v3/registration5-gz-semver2/<id>/<version>.json` (the id lowercase; the response is gzip, so `curl --compressed`). The older `registration5-semver1` hive leaves out SemVer 2.0.0 packages. A `published` date in 1900 means that the version is unlisted.
 - **Exempt: the packages you or your organization publish** — your own libraries and your contracts land the day they ship.
 - **Exempt: the fix for a known vulnerability** — one the audit already raises, or one the publisher's release notes announce as a security fix. The release notes can announce the fix before the advisory database lists it (Microsoft's monthly .NET patches name their CVEs). A known vulnerability outweighs the hypothetical risk of a fresh version: take the fix the day it ships, and note why it skipped the wait.
-- **The wait is the default, not a lock.** If any other case cannot wait, someone decides to skip the wait and writes the reason in the commit. Never bump silently.
+- **The wait is the default, not a lock.** If another case cannot wait, the person decides to skip it, and the commit says why. An agent never skips the wait on its own, and never bumps silently.
 - A dependency releasing patches in quick succession is the case the wait exists for: the next day's patch often fixes today's.
 - `dotnet list <solution> package --outdated` lists what can move; every candidate still goes through the age check.
 

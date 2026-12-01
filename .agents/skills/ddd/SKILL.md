@@ -7,14 +7,13 @@ description: >-
   validators; naming domain concepts; deciding where a business rule or
   invariant lives; designing how aggregates are created, hydrated, validated
   and persisted; or defining what a module/bounded context owns — in any
-  backend language or framework. Every section is marked [canon] or
-  [our convention]; the concrete realization (base types, factories, mapping,
-  error vehicle) lives in the stack skills.
+  backend language or framework. The concrete realization (base types,
+  factories, mapping, error vehicle) lives in the stack skills.
 ---
 
 # Domain-Driven Design (tactical)
 
-Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, question the rule.**
+Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sections marked **[canon]** state the standard; **[our convention]** marks deliberate additions, each with its why. The concrete realization (base classes, validation library, error vehicle) belongs to the stack skill. **Rules get revised, not forced: if one fights the reality of a project, stop and tell the person which rule and why. Do not bend or skip it on your own.**
 
 ## Ubiquitous language — [canon]
 

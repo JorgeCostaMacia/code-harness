@@ -3,13 +3,16 @@ name: ddd-dotnet
 description: >-
   The .NET realization of tactical DDD (see the `ddd` skill for the
   principles). Use when writing or reviewing C# domain code: value objects
-  and their factories, aggregates and their From/Create, the domain exception
-  family, collecting events on the root, or giving an aggregate its DbContext. It
-  encodes the JorgeCostaMacia.DDD.* base types, the four-factory surface
-  (From, FromOrNull, Create, CreateOrNull) and why every one is declared,
-  Convert as the one place a value is altered, no coercion and no defaults on
-  a value object, the aggregate rule (From cascades, Create seals), and one
-  DbContext per aggregate as its accessor.
+  and their factories, aggregates and their From/Create, which validator a
+  value object or an aggregate builds and how it runs it, the domain
+  exception family and its codes, collecting events on the root, or giving
+  an aggregate its DbContext. It encodes the JorgeCostaMacia.DDD.* base
+  types, the four-factory surface (From, FromOrNull, Create, CreateOrNull)
+  and why every one is declared, Convert as the one place a value is
+  altered, no coercion and no defaults on a value object, the aggregate rule
+  (From cascades, Create seals), a UUIDv7 code for each exception, and one
+  DbContext per aggregate as its accessor. How a validator's rules are
+  written is in `validation-dotnet`.
 ---
 
 # DDD in .NET
