@@ -22,4 +22,4 @@ A new skill, or an existing skill that changes what it tells the agent to do.
 Nothing changes in what an agent does.
 
 - Wording, examples, typos, links in a skill or a doc.
-- README or CONTRIBUTING.
+- README, CONTRIBUTING or assets.

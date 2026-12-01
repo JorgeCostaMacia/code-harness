@@ -72,7 +72,7 @@ In Claude Code, add the marketplace once, then install the plugins that you want
 /plugin install node@jorgecostamacia-code-skills
 ```
 
-Then `/skills` lists them. [CHANGELOG.md](CHANGELOG.md) says what an update asks of you, when it asks anything. To update:
+`dotnet` and `node` depend on `principles`, and `bus` depends on `dotnet`. So the installation of `bus` brings `dotnet` and `principles` too. Then `/skills` lists them. [CHANGELOG.md](CHANGELOG.md) says what an update asks of you, when it asks anything. To update:
 
 ```text
 /plugin marketplace update jorgecostamacia-code-skills

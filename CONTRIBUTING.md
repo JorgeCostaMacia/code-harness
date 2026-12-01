@@ -7,7 +7,7 @@ This repository is a Claude Code plugin marketplace. Every skill lives once in `
 1. Decide whether it is generic, a stack realization (`-dotnet`, `-node`) or a framework skill such as `astro`: [docs/skills/kinds.md](docs/skills/kinds.md).
 2. Create `.agents/skills/<name>/SKILL.md`, with a `references/` folder if it needs one: [docs/skills/plugins.md](docs/skills/plugins.md).
 3. Write the frontmatter: [docs/skills/frontmatter.md](docs/skills/frontmatter.md).
-4. Add its path to the `skills` of the plugin of its topic in `.claude-plugin/marketplace.json`. Add its row to the README table of that plugin: one short sentence that says when to use it.
+4. Add its path to the `skills` of the plugin of its topic in `.claude-plugin/marketplace.json`. Add its row to the README table of that plugin: one short sentence that says when to use it. When the plugin's description lists what the plugin holds, update it in `marketplace.json` and in the README plugin table too.
 
 ## Check the marketplace
 
@@ -22,6 +22,6 @@ UTF-8, LF, two-space indent (see `.editorconfig`). Write Markdown as the `markdo
 ## Test locally
 
 ```text
-/plugin marketplace add JorgeCostaMacia/code-harness
+/plugin marketplace add ./
 /plugin install <plugin>@jorgecostamacia-code-skills
 ```

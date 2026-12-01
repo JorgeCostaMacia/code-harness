@@ -23,11 +23,12 @@ Read only the one that the task needs.
 
 ## Skills this repository uses
 
-These skills are in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness).
+All but one are in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness). Read each one from its file there, `.agents/skills/<name>/SKILL.md`. An installed plugin can hold an older version.
 
 - `git-workflow`: branches, pull requests, releases and tags.
 - `git-commit` and `create-pull-request`: commit messages and pull request bodies.
-- `simplified-technical-english`: every English text in the repository.
 - `changelog`: when a version needs a `CHANGELOG.md` entry.
+- `simplified-technical-english`: every English text in the repository.
 - `markdown`: the docs and every `SKILL.md` body.
-- `skill-creator`: writing or changing a skill and its `description`.
+- `create-rule`: when a convention of this repository should become a check, and the shape of the docs in `docs/`.
+- `skill-creator` (from Anthropic, not from agent-harness): to write or change a skill and its `description`. Where it disagrees with `docs/skills/frontmatter.md`, the doc wins.
