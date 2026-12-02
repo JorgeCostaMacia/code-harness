@@ -2,6 +2,10 @@
 
 What someone who installs these skills has to act on, newest first. Versions that only refined what a skill says are not listed.
 
+## 2.1.0
+
+`build-dotnet`: a repository that deploys (a worker, an API) restores from lock files. Add `RestorePackagesWithLockFile` true and `RestoreLockedMode` true when `'$(CI)' == 'true'` to its root `Directory.Build.props`, run `dotnet restore`, commit every `packages.lock.json`, and pass `--locked-mode` to a restore in its Dockerfile. A library, the contracts and a read model keep no lock file.
+
 ## 2.0.1
 
 The agents install only from the lockfile, also on your machine (`pnpm install --frozen-lockfile`). When the lockfile does not match `package.json`, they stop and tell you instead of regenerating it. They add or bump a package only when you ask, with the exact version and its age taken from the registry or the feed, never from memory.
