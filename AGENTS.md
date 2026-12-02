@@ -8,7 +8,7 @@ A Claude Code plugin marketplace: skills for how code is written. Every skill li
 - **Push:** this repository's settings make `git push` ask first, and the person can deny it. If the push is denied, do every local step, then give the person the exact `git push` command.
 - **Commits:** with the identity that git already has for this repository, in the format of the `git-commit` skill.
 - **Markdown:** every doc and every `SKILL.md` body follows the `markdown` skill, one paragraph per line. A `SKILL.md` frontmatter is YAML, and its folded `description` is wrapped as YAML.
-- **Check before a pull request:** `claude plugin validate .`. CI runs it on every pull request too (the `Plugin` job), so run it locally first.
+- **Check before a pull request:** `pnpm install --frozen-lockfile`, then `pnpm run validate` (`claude plugin validate .` with the CLI that `pnpm-lock.yaml` pins). CI runs it on every pull request too (the `claude-plugin / Validate` check), so run it locally first.
 
 ## Docs
 
