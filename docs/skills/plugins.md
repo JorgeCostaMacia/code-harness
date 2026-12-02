@@ -14,7 +14,7 @@ Several agents read `.agents/skills/` directly (Cursor among them), so the same 
 
 ## Plugins
 
-Each plugin is an entry in `.claude-plugin/marketplace.json` with `"source": "./"`, the shared `version`, `author` and `license`, and a `skills` list of skill folders (`./.agents/skills/testing`). It can add `dependencies` on other plugins, such as `dotnet` on `principles`.
+Each plugin is an entry in `.claude-plugin/marketplace.json` with `"source": "./.agents/skills"`, the shared `version`, `author` and `license`, and a `skills` list of skill folders relative to it (`./testing`). It can add `dependencies` on other plugins, such as `dotnet` on `principles`. Claude Code copies the plugin's `source` folder when it installs the plugin, so a plugin holds only the skills, not the docs or the workflows of the repository. The source is never `./.agents`: Claude Code also loads every skill in a `skills/` folder at the plugin's root, so each plugin would load every skill. A skill reads only files inside its own folder.
 
 The plugins are `principles`, `dotnet`, `bus` and `node`.
 
