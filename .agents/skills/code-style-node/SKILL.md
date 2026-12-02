@@ -30,9 +30,9 @@ Prettier is the only formatter. It is a devDependency, configured in `.prettierr
 }
 ```
 
-- `printWidth: 120` is the same width as C#. A framework that generates its own config (`ng new` sets 100) gets 120 instead.
+- `printWidth: 120` is the same width as C#. When a framework's own skill or defaults set another width, the project still uses 120.
 - `proseWrap: "never"` keeps one paragraph per line in every `.md` file. Prettier joins a hand-wrapped paragraph, and the check stops it from coming back.
-- A framework's plugin and its override for the framework's files come from the framework's skill. Angular needs no plugin, only its override for `*.html`.
+- A framework's plugin and its override for the framework's files come from the framework's own skill or defaults.
 - Add a `format` script (`prettier --write .`) and a `format:check` script (`prettier --check .`). CI runs `format:check`. Put generated files (the build output, the lockfile) in `.prettierignore`.
 
 ## Linting: ESLint flat config

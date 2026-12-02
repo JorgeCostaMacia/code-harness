@@ -23,7 +23,7 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 
 ## Mapping
 
-- **The context's shape is the same everywhere**: `internal class` (not sealed), `virtual` `DbSet`s, and both a parameterless constructor and the `DbContextOptions<T>` one. EF's design-time tooling expects this shape, and every context in the family keeps it.
+- **The context's shape is the same everywhere**: `internal class` (not sealed), `virtual` `DbSet`s, and both a parameterless constructor and the `DbContextOptions<T>` one. Every context in the family keeps this shape.
 - **One `DbContext` per aggregate**. Its `OnModelCreating` has one `Entity<X>(entity => …)` block. The block declares the table (`ToTable("x", "<schema>")`), then the key with a named constraint (`HasKey(e => e.Id).HasName("pk_x")`), then every property. It names **every column explicitly** (`HasColumnName("snake_case")`), so a renamed property never renames a column.
 - **Value objects map as `ComplexProperty` over their `.Value`**, `IsRequired(false)` on the optional ones (an optional complex type needs EF Core 10 or later):
 

@@ -53,7 +53,7 @@ A test for Critical: *if the process still serves after the line, the line was n
 
 - **Cross-cutting logging is the pipeline's**: shared packages wire request logging, error logging, and environment and version enrichment once in the host. Never write them by hand in each service.
 - **Log a failure once, where the code handles it**: usually the pipeline that turns it into a response, a retry or a parked message. Logging it at every layer on its way up multiplies one failure into many lines; log-and-rethrow is noise.
-- **Application code logs its own events**: the line that says a handler, use case or job did its work, with its properties.
+- **Application code logs its own events**: the line that says a handler, use case or job did its work, with its properties. A pipeline's request line can be that line for a handler: when the pipeline logs each request with its status and the properties that the handler pushed, the handler logs nothing more.
 - **Never log a secret, in any store**: passwords, tokens, API keys, connection strings, and the `Authorization`, `Cookie` and `Set-Cookie` headers. This rule wins over every rule that asks for a payload. A secret field of a payload or a request is marked, so that the log masks it. That mark is the rule, not an option. The logging library is expected to mask those headers and the marked fields by default.
 
 ## Observability over volume — [our convention]

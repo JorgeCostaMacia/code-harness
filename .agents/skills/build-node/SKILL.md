@@ -25,7 +25,7 @@ Why pnpm and this configuration: npm supply-chain attacks run through the instal
 ## Rules
 
 1. **pnpm, not npm/yarn** — strict `node_modules` (no phantom dependencies), and no dependency build script runs unless the person allows it.
-2. **No dependency build script runs by default.** Install scripts are the main path of a supply-chain attack: a hijacked package runs its code when someone installs it, before anyone uses it. That is the same risk that the release-age wait covers. `allowBuilds` is a map of package → `true` (may run its scripts) / `false` (denied). With `strictDepBuilds: true` (the default), an install that meets a package with build scripts and no entry **fails**, so no build stays undecided. Each entry is the person's decision, and the person writes it by hand. An agent never adds `true`: it explains what the script does and why the package would need it. Most packages do not need their script (see the `esbuild` example below). Your own `package.json` scripts are not affected. (pnpm v11 removed `onlyBuiltDependencies`, `neverBuiltDependencies`, `ignoredBuiltDependencies`, `onlyBuiltDependenciesFile` and `ignoreDepScripts`; the `pnpm-v10-to-v11` codemod migrates them; see the exception in rule 12.)
+2. **No dependency build script runs by default.** Install scripts are the main path of a supply-chain attack: a hijacked package runs its code when someone installs it, before anyone uses it. That is the same risk that the release-age wait covers. `allowBuilds` is a map of package → `true` (may run its scripts) / `false` (denied). With `strictDepBuilds: true` (the default), an install that meets a package with build scripts and no entry **fails**, so no build stays undecided. Each entry is the person's decision, and the person writes it by hand. An agent never adds `true`: it explains what the script does and why the package would need it. Most packages do not need their script (see the `esbuild` example below). Your own `package.json` scripts are not affected. (pnpm v11 replaced the older build settings with `allowBuilds`.)
 3. **`minimumReleaseAge: 4320`** (3 days, in minutes): never install a version published less than 3 days ago. People usually detect and pull trojanized releases within that window. pnpm's own default since v11 is 1440 (1 day). Set it explicitly: that also turns on `minimumReleaseAgeStrict`. Then, if no version in range is old enough, resolution fails instead of silently taking a newer one. An exception goes in `minimumReleaseAgeExclude`, as a package name or a scope pattern (`@org/*`). Every exception is the person's decision: the packages that you or your organization publish, the fix for a known vulnerability, or any other case. An agent can propose one, with its reason. It never adds one alone, and never updates silently.
 4. **No exotic transitive sources**: keep `blockExoticSubdeps: true` (the default) — only the root `package.json` may point at a git repository or a tarball URL.
 5. **Pin the package manager**: put `"packageManager": "pnpm@<exact version>"` in package.json, so every developer and CI run the same pnpm. Add `"engines": { "pnpm": ">=12" }` as the floor. pnpm refuses to work in a project whose `engines.pnpm` it does not satisfy, so an older pnpm stops with a clear error and does not misread v12 settings. A change of the pin is a dependency update like any other: pick a release at least 3 days old. `pnpm self-update` does **not** apply the repository's `minimumReleaseAge`.
@@ -35,7 +35,7 @@ Why pnpm and this configuration: npm supply-chain attacks run through the instal
 9. **Transitive pins via `overrides`** when a vulnerable transitive needs forcing above a bad version.
 10. **The dependency audit fails from `low`**: `audit.level: low` in `pnpm-workspace.yaml`, and CI runs `pnpm audit`, so every advisory fails the run, as the NuGet audit does on .NET. The fix is an update, or an `overrides` pin of the transitive package. To let pnpm apply the fix, run `pnpm audit --fix --no-add-release-age-exclusions`: since pnpm 12.23, a plain `--fix` also adds the fixed version to `minimumReleaseAgeExclude`, which is an exception that only the person decides. For the same reason, never pass `--minimum-release-age` or `--minimum-release-age-exclude` to `pnpm install`: they change the wait for one run. If an advisory does not apply, propose to exclude it by its GHSA id (`audit.ignore` in `pnpm-workspace.yaml`, which takes GHSA ids only), with your analysis. The person decides: an agent never excludes an advisory alone.
 11. **Settings live in `pnpm-workspace.yaml`**, where pnpm 12 checks them. An unknown key gives a warning with the closest real name. When the pinned pnpm runs, it fails with `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`, so a typo in a security setting does not pass in silence.
-12. **No one-off downloads**: `pnpm dlx`, `pnpx` and `npx` fetch a package outside the lockfile, so `minimumReleaseAge`, the `allowBuilds` review and the frozen lockfile do not apply to it. A tool the project uses (a linter, a renderer, a generator) is a devDependency, run with `pnpm exec <tool>` or a `package.json` script. The only exception is a one-off migration that the person asks for (a codemod like the one in rule 2), with the version pinned exactly. The person runs it: give them the command (`pnpm dlx codemod@<exact version> run pnpm-v10-to-v11`). An agent guard can block one-off downloads, and should.
+12. **No one-off downloads**: `pnpm dlx`, `pnpx` and `npx` fetch a package outside the lockfile, so `minimumReleaseAge`, the `allowBuilds` review and the frozen lockfile do not apply to it. A tool the project uses (a linter, a renderer, a generator) is a devDependency, run with `pnpm exec <tool>` or a `package.json` script. The only exception is a one-off migration that the person asks for, with the version pinned exactly. The person runs it: give them the command (`pnpm dlx <tool>@<exact version> …`). An agent guard can block one-off downloads, and should.
 13. **A private registry's credentials never enter the repository.** The `.npmrc` at the root maps the scope to the registry (`@org:registry=https://<registry host>/`) and reads the token from the environment (`//<registry host>/:_authToken=${NPM_TOKEN}`). A developer sets the variable on the machine, and CI takes it from a secret. Never commit a token, in `.npmrc` or in any other file.
 14. **Versions follow SemVer, and only `version` in `package.json` holds one.** A feature is a minor, anything a consumer cannot see (tests, docs, a dependency update) a patch, a breaking change a major. Never publish a version twice.
 15. **Only the release pipeline publishes.** A package reaches the registry only through the repository's release pipeline in CI, like a NuGet package. Never run `pnpm publish` or `npm publish`. If the person asks for a publish, point them to the release pipeline.
@@ -49,13 +49,15 @@ Why pnpm and this configuration: npm supply-chain attacks run through the instal
 minimumReleaseAge: 4320   # 3 days, in minutes; explicit, so minimumReleaseAgeStrict is on
 allowBuilds:              # the person's decisions: true runs the build scripts, false denies them
   esbuild: false          # its binary comes in its per-platform packages, so the build is not needed
+audit:
+  level: low              # every advisory fails the audit (rule 10)
 ```
 
 `package.json`:
 
 ```json
 {
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@<exact version>",
   "engines": {
     "node": ">=26",
     "pnpm": ">=12"
@@ -69,6 +71,8 @@ allowBuilds:              # the person's decisions: true runs the build scripts,
   }
 }
 ```
+
+Take `<exact version>` from the registry (`pnpm view pnpm version time`), at least 3 days old (rules 5 and 8). Never write it from memory.
 
 Optional, stricter: `trustPolicy: no-downgrade` fails an install when a package's trust evidence (provenance, trusted publishing) drops below what its earlier releases had. That drop is the signature of a hijacked maintainer account. Exceptions go in `trustPolicyExclude` (`'pkg@1.2.3'`); ask the person before you add one.
 

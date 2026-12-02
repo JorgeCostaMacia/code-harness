@@ -11,8 +11,8 @@ description: >-
   destructureObjects for payloads, secret fields marked for masking
   ([NotLogged] or a destructuring transform), the exception as LogError's
   first argument, correlation properties in every scope, the
-  JorgeCostaMacia.Serilog pipeline packages, a 500 with only its code and
-  trace id, and minimum levels set in configuration.
+  JorgeCostaMacia.Serilog pipeline packages, a 500 with only its status,
+  trace id and request id, and minimum levels set in configuration.
 ---
 
 # Logging in .NET (Serilog)
@@ -119,7 +119,7 @@ app.UseAuthorization();
 
 - **Forwarded headers come first** when the host is behind a proxy that terminates TLS (`JorgeCostaMacia.Http.ForwardedHeaders`). Then the request log records the client's address and scheme, not the proxy's.
 - **The request body goes only to a private log store**, like every payload (see `logging`). The HTTP logging library is expected to mask the `Authorization`, `Cookie` and `Set-Cookie` headers and every field marked for masking by default. A secret never reaches a line, in any store.
-- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). The exception goes to the log.
+- **A 500 returns only its status, trace id and request id.** The rule is in `clean-architecture-dotnet`, where the endpoint is composed. The exception goes to the log.
 - This sample is the logging part of the pipeline. What the API's exposure adds (authentication by default, CORS, HSTS, a rate limiter) is in `clean-architecture-dotnet`.
 
 ### Bus hosts
