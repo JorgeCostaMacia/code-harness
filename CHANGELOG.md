@@ -2,6 +2,10 @@
 
 What someone who installs these skills has to act on, newest first. Versions that only refined what a skill says are not listed.
 
+## 2.3.0
+
+`clean-architecture-dotnet`: each layer that registers services has its own context. `<Module>ApplicationContext` registers the use-case services, `<Module>InfrastructureContext` keeps only the DbContext, the clients and the port implementations, and `Add<Module>Context` calls both. In an existing module, move the `AddScoped<XService>()` calls from the Infrastructure context to a new `Application/<Module>ApplicationContext.cs`.
+
 ## 2.1.0
 
 `build-dotnet`: a repository that deploys (a worker, an API) restores from lock files. Add `RestorePackagesWithLockFile` true and `RestoreLockedMode` true when `'$(CI)' == 'true'` to its root `Directory.Build.props`, run `dotnet restore`, commit every `packages.lock.json`, and pass `--locked-mode` to a restore in its Dockerfile. A library, the contracts and a read model keep no lock file.

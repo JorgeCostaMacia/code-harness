@@ -28,7 +28,7 @@ src/
 ├─ <Service>/                     the host: Program.cs, ProgramBuilder.cs, ProgramApplication.cs — no logic of its own
 ├─ <Service>.<Module>/            one project per bounded context
 │  ├─ Domain/                     aggregates, value objects, validators, typed exceptions
-│  ├─ Application/                the use-case services
+│  ├─ Application/                the use-case services + <Module>ApplicationContext
 │  ├─ Infrastructure/             <Module>InfrastructureContext, the DbContext, external clients
 │  ├─ Presentation/               the driving adapters (bus handlers, endpoints) + <Module>…PresentationContext
 │  └─ <Module>Context.cs          the module's only public type
@@ -55,7 +55,8 @@ public static class PedidosContext
     public static IServiceCollection AddPedidosContext(this IServiceCollection services, IConfiguration configuration)
     {
         services
-            .AddPedidosInfrastructureContext(configuration);
+            .AddPedidosInfrastructureContext(configuration)
+            .AddPedidosApplicationContext();
 
         return services;
     }
@@ -70,7 +71,7 @@ public static class PedidosContext
 }
 ```
 
-- **`Add<Module>Context(services, configuration)`** registers the module's services through its layers' own `internal static` contexts. `<Module>InfrastructureContext` registers the DbContext, the clients and the Application services (`AddScoped<XService>()`, concrete, no interface). A module that reads no configuration takes only `services`. A module that registers nothing returns them unchanged. The method still exists, so the host composes every module the same way.
+- **`Add<Module>Context(services, configuration)`** registers the module's services through one `internal static` context per layer that registers something. `<Module>InfrastructureContext` registers the DbContext, the clients and the implementations of the module's ports. `<Module>ApplicationContext` registers the use-case services (`AddScoped<XService>()`, concrete, no interface). A Presentation layer that registers services of its own has its `Add<Module>…PresentationContext`. Domain registers nothing and has no context. A module that reads no configuration takes only `services`. A module that registers nothing returns them unchanged. The method still exists, so the host composes every module the same way.
 - **`Map<Module>…Context(...)`** maps the module's driving adapters: `Map<Module>BusContext(consumer)` for its bus handlers, `Map<Module>HttpContext(endpoints)` for its endpoints (a `MapGroup` per module, secured as *HTTP endpoints* says).
 - **Read configuration at the place that uses it.** If a required value is missing, the startup fails with a clear message (`GetConnectionString("X") ?? throw new InvalidOperationException("Connection string 'X' is null.")`).
 - Each method returns what it received, so the host chains them.
@@ -107,7 +108,7 @@ There is no single default. Each service's `AGENTS.md` states its API's exposure
 
 Two rules apply to every exposure:
 
-- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). See `logging-dotnet`.
+- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). The exception goes to the log (see `logging-dotnet`).
 - **Input from outside the service's own boundary is validated for shape and size** (see `validation-dotnet`). A public webhook authenticates its sender (a signature or a token) before it reads the content. Between the service's own internal services, a pass-through without a boundary validator is allowed.
 
 ## Published and shared pieces

@@ -47,7 +47,8 @@ xUnit1051 only sees calls written in a test method. A helper that calls the code
 ```csharp
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16").Build(); // the major that production runs
+    // the image tag that production runs: take it from the repository (its AGENTS.md or its deploy files)
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:<tag>").Build();
 
     public async ValueTask InitializeAsync()
     {
@@ -113,7 +114,7 @@ A static `<Unit>TestDatabase` (or mother) in `Support/` gives the Arrange its vo
 
 A rule that holds for every type of a kind is one test over the assembly (see `testing`), not a file per type:
 
-- **Every value object declares its four factories** — `Domain/<Module>ValueObjectsTests.cs`, a `[Theory]` whose `MemberData` lists the module's `IValueObject` types. It has one case per type, so a failure names the VO. For each type, `GetMethod(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)` finds `From`, `FromOrNull`, `Create` and `CreateOrNull` **on the type itself**, and each returns the type. `DeclaredOnly` is the point: an inherited factory is the base's, and it answers wrongly. The same file pins the layer's `Convert` policy for the kind that has one. It calls `From("  x  ")` on every string VO: a landing layer keeps the value as is, and a standardizing layer trims it. A VO with a rule or a `Convert` of its own keeps its own file beside it.
+- **Every value object declares its four factories** — `Domain/<Module>ValueObjectsTests.cs`, a `[Theory]` whose `MemberData` lists the module's `IValueObject` types. It has one case per type, so a failure names the VO. For each type, `GetMethod(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)` finds `From`, `FromOrNull`, `Create` and `CreateOrNull` **on the type itself**, and each returns the type. `DeclaredOnly` is the point: an inherited factory is the base's, and it answers wrongly. The same file pins the layer's `Convert` policy for the kind that has one. It calls `From("  x  ")` on every string VO: a layer that keeps the source's text keeps the value as is, and any other layer trims it. A VO with a rule or a `Convert` of its own keeps its own file beside it.
 - **Every exception carries a distinct code** — in the host's suite, which references every module. The test constructs each type that derives `DomainException` through its convenience constructor (an empty failure list where it takes one). It reads each `AggregateCode` and asserts that the set has no duplicates. Solution-wide on purpose: a generator copies a code across modules.
 
 ## Time
