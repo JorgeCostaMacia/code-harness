@@ -76,7 +76,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 - **A base validator rejects only what is not the type — and most check nothing at all.**
   - `StringValueObjectValidator`, `Int`, `Long`, `Decimal`, `Double`, `Float`, `Bool` and `Byte` carry no rule (an empty string passes).
   - `Uuid` is not empty.
-  - `DateTime` is after 1900 and at most a century ahead, and `DateTimeUtc` includes it.
+  - `DateTime` and `Date` (a calendar date, over `DateOnly`) are not empty, after 1900 and at most a century ahead, and `DateTimeUtc` includes `DateTime`'s.
   - `PageNumber` / `PageSize` are above zero.
   - `GroupBy` and `OrderBy` are not empty, and `OrderType` is one of its closed list.
   - `Email`, `Ipv4` and `Json` check their format.
