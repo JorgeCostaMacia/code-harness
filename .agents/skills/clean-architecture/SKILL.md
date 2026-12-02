@@ -74,13 +74,13 @@ Contexts never reach into each other. For each pair, choose how they relate from
 
 Hexagonal doesn't name layers — it splits the world into **inside** (your model and use cases) and **outside** (everything else), connected through **ports**:
 
-- A **port** is an interface the inside defines for a capability it needs (a clock, a store, a notifier) or exposes (a use case).
+- A **port** is an interface the inside defines for a capability it needs (a store, a notifier) or exposes (a use case).
 - A **driving adapter** calls the inside: HTTP endpoint, bus consumer, CLI command, scheduled job — that's what the Presentation layer contains.
 - A **driven adapter** implements a port for the outside: persistence, external API client — that's what Infrastructure contains.
 
 ### Ports in moderation — [our convention]
 
-Define a port **only where the inside genuinely needs an outside capability**: the clock, a third-party API, a notifier, storage without a full ORM. Do **not** wrap the frameworks that the stack declares as accepted core couplings in speculative indirection. A port around a library that you decided never to swap is cost without benefit (see `solid`: don't abstract for one implementation). Ports exist for *capabilities*, not for libraries that you chose to keep.
+Define a port **only where the inside genuinely needs an outside capability**: a third-party API, a notifier, storage without a full ORM. Do **not** wrap the frameworks that the stack declares as accepted core couplings in speculative indirection. A port around a library that you decided never to swap is cost without benefit (see `solid`: don't abstract for one implementation). Ports exist for *capabilities*, not for libraries that you chose to keep.
 
 ## One idea, three vocabularies — the name mapping
 

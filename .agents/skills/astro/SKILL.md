@@ -77,7 +77,7 @@ The site meets WCAG 2.2 AA. axe checks only part of it, so the keyboard and focu
 `code-style-node` sets the base. Astro adds:
 
 - In `.prettierrc`, the plugin and its parser: `"plugins": ["prettier-plugin-astro"]` and `"overrides": [{ "files": "*.astro", "options": { "parser": "astro" } }]`.
-- In `eslint.config.js`, `eslintPluginAstro.configs.recommended` (from `eslint-plugin-astro`) after `typescript-eslint`, and `.astro/` (the generated types) in `ignores` beside `dist/`. Put `.astro/` in `.prettierignore` too.
+- In `eslint.config.js`, `eslintPluginAstro.configs.recommended` (from `eslint-plugin-astro`) after `typescript-eslint`, and `.astro/` (the generated types) in `globalIgnores` beside `dist/`. Put `.astro/` in `.prettierignore` too.
 - `tsconfig.json` extends `astro/tsconfigs/strictest`. It already sets every flag that `code-style-node` asks for, and more (`noImplicitReturns`, `exactOptionalPropertyTypes`).
 - `astro check` is the type check, because `tsc` does not read `.astro` files (see [references/testing.md](references/testing.md)).
 

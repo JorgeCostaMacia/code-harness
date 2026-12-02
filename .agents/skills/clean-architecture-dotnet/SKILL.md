@@ -107,7 +107,7 @@ There is no single default. Each service's `AGENTS.md` states its API's exposure
 
 Two rules apply to every exposure:
 
-- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). See `logging-dotnet`.
+- **A 500 never returns the exception's message or its stack trace.** It returns its status and the ids that find the error in the logs (trace id, request id). The exception goes to the log (see `logging-dotnet`).
 - **Input from outside the service's own boundary is validated for shape and size** (see `validation-dotnet`). A public webhook authenticates its sender (a signature or a token) before it reads the content. Between the service's own internal services, a pass-through without a boundary validator is allowed.
 
 ## Published and shared pieces

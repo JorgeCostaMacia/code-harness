@@ -161,13 +161,19 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
 - **The aggregate's validator composes its parts**: one `SetValidator` per value-object property, plus the aggregate's own cross-field rules. For an optional property, the rule selects `v.Part!` and guards it with `.When(v => v.Part is not null)`. One `ValidateAndThrow` in `Create` reports every failure, with its property path, in one `<X>ValidationException`.
 
   ```csharp
+  // in PedidosValidator's constructor
+  PedidosReferenciaValidator referencia = PedidosReferenciaValidator.Create();
+
   RuleFor(v => v.Referencia!)
       .SetValidator(referencia)
       .When(v => v.Referencia is not null);
 
-  RuleFor(v => v.MetaDeletedAt)                // the aggregate's own rule
+  RuleFor(v => v.MetaActive)
+      .SetValidator(PedidosMetaActiveValidator.Create());
+
+  RuleFor(v => v.Referencia)                   // the aggregate's own cross-field rule
       .NotNull()
-      .When(v => !v.MetaActive.Value);
+      .When(v => v.MetaActive.Value);
   ```
 
 - **Which layer holds a content rule** follows `ddd`. A landing layer's payload VO has a validator that only `Include`s its base's. The field's rule, such as a length or a format, lives in the standardizing layer's VO. The landing layer's own rules are on its identity and `Meta*` fields.
