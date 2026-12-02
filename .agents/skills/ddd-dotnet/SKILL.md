@@ -75,7 +75,7 @@ internal sealed record PedidosReferencia : LongValueObject
 The base's `protected static Convert` is the only place where a value changes on its way in. It converts the input to **the base's representation**: `StringValueObject` trims, `DateTimeUtcValueObject` yields an instant in UTC. A derived VO whose type represents something else **hides it** — `private static new` — and every factory picks it up:
 
 ```csharp
-// fidelity: a landing layer keeps the source's text as it came
+// fidelity: a layer that only stores what arrives keeps the source's text as it came
 private static new string Convert(string value) => value;
 
 // the store keeps microseconds: one value in memory, on the wire and in the table
@@ -83,7 +83,7 @@ private static new DateTime Convert(DateTime value)
     => new DateTime(value.Ticks - (value.Ticks % TimeSpan.TicksPerMicrosecond), value.Kind);
 ```
 
-- A layer states its policy when it hides `Convert`. Keep the policy uniform across the layer: every string VO of a landing layer passes through, not only one of them.
+- A layer states its policy when it hides `Convert`. Keep the policy uniform across the layer: when the layer keeps the source's text, every string VO of it passes through, not only one of them.
 - Calls *inside* the base still bind to the base's overloads — hiding only affects the derived type's factories.
 - A conversion **never alters a value silently** beyond its rule: no comma dropped as a thousands separator, no fraction truncated into an integer. When the input is not the type, it throws.
 
@@ -176,7 +176,7 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
       .When(v => v.MetaActive.Value);
   ```
 
-- **Which layer holds a content rule** follows `ddd`. A landing layer's payload VO has a validator that only `Include`s its base's. The field's rule, such as a length or a format, lives in the standardizing layer's VO. The landing layer's own rules are on its identity and `Meta*` fields.
+- **Which layer holds a content rule** follows `ddd`. In a layer that only stores what arrives, a payload VO has a validator that only `Include`s its base's. The field's rule, such as a length or a format, lives in the VO of the layer that owns the content. The storing layer's own rules are on its identity and `Meta*` fields.
 
 ## The exception family
 
@@ -199,4 +199,4 @@ The root collects what happened as `IDomainEvent`s through `AddEvent(...)`. In t
 - Every VO with a rule of its own: its red case on the typed exception, and the bound from both sides.
 - `From`/`FromOrNull` both directions on the aggregate: every optional part materialized when supplied, every one null when not.
 - A `Convert` of its own (a truncation, a kind) has its own test: without it, moving the VO to another base passes everything else.
-- **A VO with no rule and no `Convert` of its own has no test file of its own.** Its tests would pin the same things for every VO of its kind. They pin the four factories, declared on the type and returning it, and the layer's `Convert` policy. A landing layer passes its strings through; a standardizing layer trims them. So one **convention test per module** enumerates the module's value objects and pins both things for all of them (`testing-dotnet` has the realization). The day it gains a rule or a `Convert`, it gains its file.
+- **A VO with no rule and no `Convert` of its own has no test file of its own.** Its tests would pin the same things for every VO of its kind. They pin the four factories, declared on the type and returning it, and the layer's `Convert` policy. A layer that keeps the source's text passes its strings through; any other layer trims them. So one **convention test per module** enumerates the module's value objects and pins both things for all of them (`testing-dotnet` has the realization). The day it gains a rule or a `Convert`, it gains its file.
