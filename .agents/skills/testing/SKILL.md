@@ -34,7 +34,7 @@ The one exception is a **thin driving adapter**: one that only unpacks its input
 
 ## The test pyramid — [canon]
 
-```
+```text
       /  e2e   \       fewest — slowest, most brittle, vaguest diagnosis
     / integration \     some — real infrastructure, slower
   /      unit        \   most — milliseconds, failure points at the exact rule

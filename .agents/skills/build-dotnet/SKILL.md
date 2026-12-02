@@ -1,9 +1,8 @@
 ---
 name: build-dotnet
 description: >-
-  How a .NET repository is built, versioned, packed and restored — the
-  house conventions on top of MSBuild and NuGet. Use when creating a
-  repository or a project, editing Directory.Build.props,
+  How a .NET repository is built, versioned, packed and restored. Use when
+  creating a repository or a project, editing Directory.Build.props,
   Directory.Packages.props or a .csproj, adding, bumping or updating a
   package, versioning a release, packing or publishing a NuGet package,
   configuring nuget.config or a private feed, or when a restore or a build
@@ -27,7 +26,7 @@ The conventions every repository follows. This skill does not explain how MSBuil
 
 - **Root** — what every project shares:
   - the repository's identity (`Authors`, `Company`, `Copyright`, `RepositoryUrl`, `RepositoryType`) and the **`VersionPrefix`**;
-  - `TargetFramework`, `ImplicitUsings`, `Nullable`, `AnalysisLevel latest`, `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`;
+  - `TargetFramework`, or `TargetFrameworks` for a library that supports several .NET versions (`net10.0;net11.0`), every target built from the same source with no per-target `#if` unless a newer API is worth it; `ImplicitUsings`, `Nullable`, `AnalysisLevel latest`, `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`;
   - `IsPackable false` by default — a project packs only by saying so;
   - the vulnerability audit (below).
 - **`src/`** — only where `src` packs (a library). It imports the root, then sets the package output: `GenerateDocumentationFile`, icon, readme, license, SourceLink (`Microsoft.SourceLink.GitHub`), symbols (`snupkg`), `Deterministic`, `ContinuousIntegrationBuild` on CI, and the files packed into every package. `GenerateDocumentationFile` is on for a library with outside consumers; a contracts repository turns it off on purpose (see `code-style-dotnet`).
