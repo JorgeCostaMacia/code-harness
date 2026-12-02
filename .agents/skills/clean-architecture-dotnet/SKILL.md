@@ -23,7 +23,7 @@ The .NET *how* of `clean-architecture` (load it for the *why*). It shows how a s
 
 ## Projects
 
-```
+```text
 src/
 ├─ <Service>/                     the host: Program.cs, ProgramBuilder.cs, ProgramApplication.cs — no logic of its own
 ├─ <Service>.<Module>/            one project per bounded context
