@@ -7,10 +7,11 @@ description: >-
   Directory.Packages.props or a .csproj, adding, bumping or updating a
   package, versioning a release, packing or publishing a NuGet package,
   configuring nuget.config or a private feed, or when a restore or a build
-  fails on the audit gate. It encodes: the three-tier Directory.Build.props,
-  one VersionPrefix per repository (a contracts or read-model repository
-  shares the service's major and keeps its own minor and patch), Central
-  Package Management, a three-day minimum age for third-party versions, the
+  fails on the audit gate or on a lock file. It encodes: the three-tier
+  Directory.Build.props, one VersionPrefix per repository (a contracts or
+  read-model repository shares the service's major and keeps its own minor
+  and patch), Central Package Management, lock files only where the
+  repository deploys, a three-day minimum age for third-party versions, the
   NuGet audit as a build gate, global.json, packing metadata for libraries,
   packages published only by the release pipeline, exceptions to the wait
   and the audit only by the person's decision, a nuget.config that holds no
@@ -47,6 +48,12 @@ The conventions every repository follows. This skill does not explain how MSBuil
 - `Directory.Packages.props` with `ManagePackageVersionsCentrally=true`: every version — third-party, the house libraries, the contracts — is a `<PackageVersion>` there, **alphabetical**. A `.csproj` references packages **without** a version.
 - Projects inside the repository reference each other with `ProjectReference`, never through CPM.
 - Keep the house libraries' versions in step across repositories; the audit catches a stale transitive dependency, not a reviewer.
+
+## Lock files — only where the repository deploys
+
+- **A repository that deploys** (a worker, an API, any image) restores from lock files. The root props set `RestorePackagesWithLockFile` true, and `RestoreLockedMode` true when `'$(CI)' == 'true'`, so CI fails when a package or its hash no longer matches. Every project's `packages.lock.json` is committed. A Dockerfile that restores passes `--locked-mode`, because the build inside the container does not see `CI`. What runs in production is then exactly what CI built and tested: every direct and transitive package, with its content hash. That matters most for a private feed, where a version can be deleted and published again with other content.
+- **A repository that publishes packages** (a library, the contracts, a read model) has no lock file. The lock file does not travel inside the `.nupkg`: each consumer resolves its own versions, and the lock file of the service that consumes the package already pins it, with its transitive packages and their hashes. In the package's own repository, Central Package Management already pins the direct versions, and NuGet resolves the lowest version that fits, so its build does not drift.
+- **A lock file that no longer matches** (`NU1004`): stop and tell the person. Never regenerate it, or turn off locked mode, to make a restore pass. When the person bumps a package, a plain `dotnet restore` rewrites the lock files, and they go in the same commit as the bump. Dependabot updates them in its own pull requests.
 
 ## Updating packages — a minimum release age
 
