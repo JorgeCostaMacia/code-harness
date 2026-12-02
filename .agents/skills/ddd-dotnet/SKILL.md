@@ -25,7 +25,7 @@ The building blocks come from the `JorgeCostaMacia.DDD.*` packages, in [ddd-dotn
 
 | Package | Gives |
 | --- | --- |
-| `JorgeCostaMacia.DDD.ValueObject` | `StringValueObject`, `IntValueObject`, `LongValueObject`, `DecimalValueObject`, `DateTimeValueObject`, `DateTimeUtcValueObject`, `BoolValueObject`, `UuidValueObject`… — each with its validator and validation exception |
+| `JorgeCostaMacia.DDD.ValueObject` | `StringValueObject`, `IntValueObject`, `LongValueObject`, `DecimalValueObject`, `DateTimeValueObject`, `DateTimeUtcValueObject`, `DateValueObject` (a calendar date over `DateOnly`), `TimeValueObject` (a time of day over `TimeOnly`), `BoolValueObject`, `UuidValueObject`… — each with its validator and validation exception |
 | `JorgeCostaMacia.DDD.Aggregate` | `Aggregate`: the root's base, with `AddEvent` / `PullEvents` |
 | `JorgeCostaMacia.DDD.Entity` / `.DDD.DomainEvent` | `IEntity`, `IDomainEvent` |
 | `JorgeCostaMacia.DDD.Exception` | `DomainException`, the root, which carries the fixed code as `AggregateCode`; and its bases for every family exception: `NotFoundException`, `ExistException`, `ValidationException`, `ErrorException` |

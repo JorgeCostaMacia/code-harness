@@ -74,9 +74,9 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so an empty value may report two failures (`NotEmpty` and the `Must`) — accepted. Other validators can include a validator, so it must not decide how a chain it is part of stops.
 - **A base validator rejects only what is not the type — and most check nothing at all.**
-  - `StringValueObjectValidator`, `Int`, `Long`, `Decimal`, `Double`, `Float`, `Bool` and `Byte` carry no rule (an empty string passes).
+  - `StringValueObjectValidator`, `Int`, `Long`, `Decimal`, `Double`, `Float`, `Bool`, `Byte` and `Time` carry no rule (an empty string passes, and so does midnight).
   - `Uuid` is not empty.
-  - `DateTime` is after 1900 and at most a century ahead, and `DateTimeUtc` includes it.
+  - `DateTime` and `Date` (a calendar date, over `DateOnly`) are not empty, after 1900 and at most a century ahead, and `DateTimeUtc` includes `DateTime`'s.
   - `PageNumber` / `PageSize` are above zero.
   - `GroupBy` and `OrderBy` are not empty, and `OrderType` is one of its closed list.
   - `Email`, `Ipv4` and `Json` check their format.
