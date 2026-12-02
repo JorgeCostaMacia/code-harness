@@ -46,7 +46,7 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 
 ## Querying
 
-- **Predicates over value objects filter on `.Value`**: `e => e.MetaActive.Value`.
+- **Predicates over value objects filter on `.Value`**: `e => e.Urgente.Value`.
 - Inside an expression tree a null check is **`!= null`**, not `is not null` — a pattern there is `CS8122`.
 - **Filter a date with a half-open range**, never with `.Date` on the column:
 
