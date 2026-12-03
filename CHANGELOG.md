@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.0.2](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.1...v4.0.2) (2026-12-03)
+
+
+### Fixed
+
+* settle the contradictions that the full review found ([#47](https://github.com/JorgeCostaMacia/code-harness/issues/47)) ([7872dea](https://github.com/JorgeCostaMacia/code-harness/commit/7872deae24dd770266a2a31d62bfd35544293374))
+
 ## [4.0.1](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.0...v4.0.1) (2026-12-03)
 
 
