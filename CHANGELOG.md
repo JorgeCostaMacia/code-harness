@@ -2,6 +2,18 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [3.0.0](https://github.com/JorgeCostaMacia/code-harness/compare/v2.3.0...v3.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **build-dotnet:** a service repository drops its VersionPrefix and releases by tag; a read model no longer shares the service's major.
+
+### Added
+
+* **build-dotnet:** version a service by its tag and a read model by its own SemVer, and move to main only ([#39](https://github.com/JorgeCostaMacia/code-harness/issues/39)) ([1987776](https://github.com/JorgeCostaMacia/code-harness/commit/198777612999b512dd1b97f1ca5e71d5087aa787))
+* release with release-please, and grow versions as Conventional Commits says ([#40](https://github.com/JorgeCostaMacia/code-harness/issues/40)) ([cc2ad24](https://github.com/JorgeCostaMacia/code-harness/commit/cc2ad24562a605585fc42ccc2c42cc972a9a2c5b))
+
 ## 2.3.0
 
 `clean-architecture-dotnet`: each layer that registers services has its own context. `<Module>ApplicationContext` registers the use-case services, `<Module>InfrastructureContext` keeps only the DbContext, the clients and the port implementations, and `Add<Module>Context` calls both. In an existing module, move the `AddScoped<XService>()` calls from the Infrastructure context to a new `Application/<Module>ApplicationContext.cs`.
