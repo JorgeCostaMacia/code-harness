@@ -8,14 +8,14 @@ description: >-
   configuring nuget.config or a private feed, or when a restore or a build
   fails on the audit gate or on a lock file. It encodes: the three-tier
   Directory.Build.props, one VersionPrefix per repository that publishes
-  packages, a service versioned by its tag, a read model with its own
-  SemVer, Central Package Management, lock files only where the
-  repository deploys, a three-day minimum age for third-party versions, the
-  NuGet audit as a build gate, global.json, packing metadata for libraries,
-  packages published only by the release pipeline, exceptions to the wait
-  and the audit only by the person's decision, a nuget.config that holds no
-  credentials, and no change to CI, the .claude settings or a gate without
-  asking.
+  packages, a service versioned by its tag apart from its contracts, a read
+  model with its own SemVer, Central Package Management, lock files only
+  where the repository deploys, a three-day minimum age for third-party
+  versions, the NuGet audit as a build gate, global.json, packing metadata
+  for libraries, packages published only by the release pipeline, exceptions
+  to the wait and the audit only by the person's decision, a nuget.config
+  that holds no credentials, and no change to CI, the .claude settings or a
+  gate without asking.
 ---
 
 # Building .NET repositories
@@ -37,11 +37,11 @@ The conventions every repository follows. This skill does not explain how MSBuil
 
 ## Versions
 
-- **A repository that publishes packages has one `VersionPrefix`, in the root props**, for every package at once (lockstep). No project sets `<Version>`: it would override the prefix. CI publishes a prerelease (`-dev.<run>`) on each merge to `main`. release-please bumps `VersionPrefix` in its release pull request (an `extra-files` entry of type `xml`), and the merge of that pull request tags and publishes the stable version, as `git-workflow` says.
-- **A service (a worker, an API) keeps no version in its files.** Its version lives in `.release-please-manifest.json` and its tag `vX.Y.Z`, and the merge of its release pull request builds and deploys its image. Its **major is the major of the `<Service>.Contracts.*` packages** that it references, and they all share it; the Release workflow checks it before it deploys. Its minor and patch come from its own commits. A new major goes in this order: the contracts' release, the pull request that moves the service to them (a breaking change), then the service's release.
-- **The contracts** live in a repository of their own, with their own root `VersionPrefix`. Their major is the service's; their minor and patch are their own, and move when the contracts change.
+- **A repository that publishes packages has one `VersionPrefix`, in the root props**, for every package at once (lockstep). No project sets `<Version>`: it would override the prefix. CI publishes a prerelease (`-dev.<run>`) on each merge to `main`. release-please bumps `VersionPrefix` in its release pull request (an `extra-files` entry of type `xml`), and the merge of that pull request tags and publishes the stable version.
+- **A service (a worker, an API) keeps no version in its files.** Its version lives in `.release-please-manifest.json` and its tag `vX.Y.Z`, and the merge of its release pull request builds and deploys its image. **The service and its contracts version apart**: each takes its whole SemVer from its own commits, through its own release-please. The topic major comes from the contracts, never from the service (see `bus-kafka-dotnet`). A new contracts major goes in this order: the contracts' release, the pull request that moves the service to them (a breaking change of the service), then the service's release.
+- **The contracts** live in a repository of their own, with their own root `VersionPrefix`. Their SemVer is their own and moves only when the contracts change: a major when a message breaks, and that major names the topics.
 - **A read model (`<Service>.Query`)** lives in a repository of its own, with its own root `VersionPrefix` and its own SemVer, not tied to the service's: a major when it removes or renames a column or changes its type, a minor when it adds one. A table change is still two pull requests, one in each repository, and the service's ships first.
-- The version grows as Conventional Commits says (see `git-workflow`): a breaking change is a major, a `feat` a minor, a `fix` or a `perf` a patch, and the other types alone (tests, docs, a dependency bump) ask for no release. Never publish a version to the feed twice. A release never references a prerelease (`-dev`, `-rc`) of another package.
+- The version grows as Conventional Commits says: a breaking change is a major, a `feat` a minor, and any other type a patch. release-please opens or updates the release pull request for any merged type. A release pull request that holds only maintenance (tests, docs, a dependency bump) stays open until the person wants a release. Never publish a version to the feed twice. A release never references a prerelease (`-dev`, `-rc`) of another package.
 - **Only the release pipeline publishes.** A version reaches the feed only through the repository's release pipeline in CI. Never push a package to a feed (`dotnet nuget push`). If the person asks for a push, point them to the release pipeline.
 
 ## Central Package Management
@@ -101,5 +101,5 @@ At the root, it selects the test runner: `{ "test": { "runner": "Microsoft.Testi
 
   `<clear />` drops every source inherited from the user-level and machine configs, so the repository restores from the same sources on every machine. The `packageSourceMapping` decides which source each package comes from; with it, Central Package Management raises no `NU1507`, which it raises only for several sources without a mapping. A repository that consumes a private feed **extends** the base with one more `<add>` and its own `packageSource`. That `packageSource` maps its package prefix (`<Org>.*`), so a package can only come from the feed it belongs to.
 - **It holds no credentials.** A developer's credentials live in the user-level NuGet config. CI's come from a read-only token in an organization secret, passed as `NuGetPackageSourceCredentials_<FeedName>`.
-- An agent can read `nuget.config`, and it can create the base file above in a repository that has none. Give a change to an existing `nuget.config` to the person. Tooling never reads or rewrites `appsettings*.json` or user secrets: give changes to them to the person too.
+- An agent cannot read `nuget.config`: the `.claude` settings deny it, and the agent guards block it. For a repository that has none, it can propose the base file above. It gives any change to an existing `nuget.config` to the person. Tooling never reads or rewrites `appsettings*.json` or user secrets: give changes to them to the person too.
 - If a restore can't find a package right after its publish, the cause is usually the HTTP cache. Restore with `--no-http-cache` before you suspect the feed.
