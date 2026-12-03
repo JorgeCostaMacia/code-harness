@@ -2,6 +2,22 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.0.0](https://github.com/JorgeCostaMacia/code-harness/compare/v3.0.0...v4.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* a service and its contracts now version apart, so remove any check that ties the service's major to the contracts' major. Name a new migration `database/migrations/<YYYYMMDDHHmm>-<what-changes>.sql`, sort the migrations by name in the test fixture, and mark a pull request whose migration must run before the deploy as a breaking change that names it. Publish npm prereleases under the dist-tag `dev`.
+
+### Added
+
+* version a service apart from its contracts, and align the skills with release-please ([#43](https://github.com/JorgeCostaMacia/code-harness/issues/43)) ([c03d0f6](https://github.com/JorgeCostaMacia/code-harness/commit/c03d0f66f9cc739babd7f211c8d57f94630d317d))
+
+
+### Maintenance
+
+* pin github-workflows to v3 ([c5ba532](https://github.com/JorgeCostaMacia/code-harness/commit/c5ba532ab0649f945db4d1a346e9021e8da81129))
+
 ## [3.0.0](https://github.com/JorgeCostaMacia/code-harness/compare/v2.3.0...v3.0.0) (2026-12-03)
 
 
