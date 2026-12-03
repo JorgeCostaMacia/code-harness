@@ -9,7 +9,7 @@ description: >-
   and the producer, admin and consumer maps of a contracts package, the
   host's bus composition, or a new field in a contract. It encodes:
   Command/Event sealed records with their two constructors, a new field
-  nullable first, the contracts package that shares the service's major,
+  nullable first, the contracts package versioned apart from the service,
   CommandHandler<T>/EventSubscriber<T> as thin adapters, IBus Send/Publish
   with the incoming transport, the standard backoff with ValidationException
   excluded, retries scheduled in Quartz and run by a separate jobs worker,
@@ -64,7 +64,7 @@ public sealed record PedidosExtractCommand : Command
 
 - **Keep both constructors** and keep them in step; the contracts suite (`MessageContract`) proves every message survives the wire and both constructors agree.
 - Payload is primitives and other records — no value objects, no domain types: a contract is a published language, not the model.
-- **A new field is nullable first.** If the JSON does not carry a constructor parameter, System.Text.Json silently gives it its default value. A non-nullable `string` then arrives as `null` and fails in the value object. So a field added in a minor is a nullable parameter, `null` by default in the convenience constructor. It becomes required only in the next major. A consumer takes it by bumping the contract's `<PackageVersion>` in `Directory.Packages.props`. Where the contracts package lives, how its version follows the service's major and how the major names the topics are in `messaging` and `build-dotnet`.
+- **A new field is nullable first.** If the JSON does not carry a constructor parameter, System.Text.Json silently gives it its default value. A non-nullable `string` then arrives as `null` and fails in the value object. So a field added in a minor is a nullable parameter, `null` by default in the convenience constructor. It becomes required only in the next major. A consumer takes it by bumping the contract's `<PackageVersion>` in `Directory.Packages.props`. Where the contracts package lives, how it is versioned apart from the service and how its major names the topics are in `messaging` and `build-dotnet`.
 - Names: commands `<Module><Action>Command` (imperative), events `<Module><Fact>Event` (past tense: `Extracted`, `Loaded`).
 - A `<Module>LoadedEvent` carries the row's previous state as `AggregateLoadedEvent`, of the same event type. It is `null` when the load created the row. The service builds it before it mutates the aggregate (see `messaging`).
 

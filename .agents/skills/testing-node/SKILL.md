@@ -129,4 +129,4 @@ The gates run in this order, the cheap ones first. The format, lint and type che
 5. Build.
 6. Browser tests against that build.
 
-The build that step 6 tested is the one that ships.
+Each pipeline ships the build that it tested. A framework can build each environment apart: then the release run builds and tests again, and ships that build.

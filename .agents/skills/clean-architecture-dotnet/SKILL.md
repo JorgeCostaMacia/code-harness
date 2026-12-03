@@ -115,7 +115,7 @@ Two rules apply to every exposure:
 
 | Piece | Name | Where | Published |
 | --- | --- | --- | --- |
-| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; the service's major, its own minor and patch | yes, a NuGet package per module |
+| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; its own SemVer, apart from the service's, a major when a message breaks (the major names the topics) | yes, a NuGet package per module |
 | The read model | `<Service>.Query` | its own repository; its own SemVer, a major when a column goes, is renamed or changes its type | yes, one package |
 | A shared kernel | `<Service>.Shared.<X>` | `src/` of the service | **never** — internal to the service |
 

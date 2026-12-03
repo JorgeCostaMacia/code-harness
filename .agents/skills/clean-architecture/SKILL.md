@@ -63,7 +63,7 @@ The four layers live **inside** each bounded context — self-contained, includi
 
 Contexts never reach into each other. For each pair, choose how they relate from Evans' strategic patterns. Two carry this architecture:
 
-- **Published Language** — the default between contexts. Each context publishes its messages (commands, events, their routes) as a **contract** of its own, released on its own and sharing the context's major. The other contexts integrate only through it. Consumers depend on the contract, never on the context's runtime.
+- **Published Language** — the default between contexts. Each context publishes its messages (commands, events, their routes) as a **contract** of its own, released on its own, with a version of its own. The other contexts integrate only through it. Consumers depend on the contract, never on the context's runtime.
 - **Shared Kernel** — the exception: the small part of the model two contexts agree to share and change together. Evans has two teams in mind. **[our convention]** Here it is inside **one system** — a common rule, conversion or value — because a copy in each context would drift.
   - **Small and explicit**: only what more than one context genuinely needs; what belongs to one stays in it. It is not a place to collect "utilities".
   - **Changed with every consumer in mind**: a change to the kernel is a change to every context that uses it.
