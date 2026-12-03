@@ -25,7 +25,7 @@ The conventions every repository follows. This skill does not explain how MSBuil
 ## Directory.Build.props — three tiers
 
 - **Root** — what every project shares:
-  - the repository's identity (`Authors`, `Company`, `Copyright`, `RepositoryUrl`, `RepositoryType`) and the **`VersionPrefix`**;
+  - the repository's identity (`Authors`, `Company`, `Copyright`, `RepositoryUrl`, `RepositoryType`) and, in a repository that publishes packages, the **`VersionPrefix`**;
   - `TargetFramework`, or `TargetFrameworks` for a library that supports several .NET versions (`net10.0;net11.0`), every target built from the same source with no per-target `#if` unless a newer API is worth it; `ImplicitUsings`, `Nullable`, `AnalysisLevel latest`, `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`;
   - `IsPackable false` by default — a project packs only by saying so;
   - the vulnerability audit (below).
@@ -41,7 +41,7 @@ The conventions every repository follows. This skill does not explain how MSBuil
 - **A service (a worker, an API) keeps no version in its files.** Its version lives in `.release-please-manifest.json` and its tag `vX.Y.Z`, and the merge of its release pull request builds and deploys its image. **The service and its contracts version apart**: each takes its whole SemVer from its own commits, through its own release-please. The topic major comes from the contracts, never from the service (see `bus-kafka-dotnet`). A new contracts major goes in this order: the contracts' release, the pull request that moves the service to them (a breaking change of the service), then the service's release.
 - **The contracts** live in a repository of their own, with their own root `VersionPrefix`. Their SemVer is their own and moves only when the contracts change: a major when a message breaks, and that major names the topics.
 - **A read model (`<Service>.Query`)** lives in a repository of its own, with its own root `VersionPrefix` and its own SemVer, not tied to the service's: a major when it removes or renames a column or changes its type, a minor when it adds one. A table change is still two pull requests, one in each repository, and the service's ships first.
-- The version grows as Conventional Commits says: a breaking change is a major, a `feat` a minor, and any other type a patch. release-please opens or updates the release pull request for any merged type. A release pull request that holds only maintenance (tests, docs, a dependency bump) stays open until the person wants a release. Never publish a version to the feed twice. A release never references a prerelease (`-dev`, `-rc`) of another package.
+- The version grows as Conventional Commits says: a breaking change is a major, a `feat` a minor, and a `fix`, `perf` or `revert` a patch. The other types (tests, docs, CI, build, refactors) change nothing for consumers, so release-please hides them: they make no release. A dependency update that reaches consumers is a `fix(deps)`. release-please opens or updates the release pull request, which stays open until the person wants a release. Never publish a version to the feed twice. A release never references a prerelease (`-dev`, `-rc`) of another package.
 - **Only the release pipeline publishes.** A version reaches the feed only through the repository's release pipeline in CI. Never push a package to a feed (`dotnet nuget push`). If the person asks for a push, point them to the release pipeline.
 
 ## Central Package Management
