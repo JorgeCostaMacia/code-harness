@@ -13,8 +13,8 @@ description: >-
   expression trees, sargable half-open date ranges, the token on every call
   (and the FindAsync trap), writes through the tracked entity, a fresh
   context per step, the schema built from the real scripts, and idempotent
-  migrations that the person runs by hand, in version order. On PostgreSQL,
-  also load `efcore-postgres-dotnet`.
+  migrations named by date and run by hand before the deploy. On
+  PostgreSQL, also load `efcore-postgres-dotnet`.
 ---
 
 # EF Core in .NET
@@ -78,4 +78,4 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 
 The schema is the repository's own scripts, the ones that production runs. It is never `EnsureCreated`, which builds whatever the model says and so agrees with any mapping. Integration tests build their database from those scripts (see `testing-dotnet`); a column the mapping names but the table lacks fails there, not in production.
 
-The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<version>.sql`. Name it after the release that needs it, and list it in the notes of that release. The person who deploys runs it by hand on every environment **before** that version deploys: nothing runs it for them. An agent never runs a migration, or any DDL, against a shared database: it writes the file and gives the person the command. The migrations are idempotent, so you can always run the whole folder, in **version** order. Do not use name order, which puts `6.10.0.sql` before `6.9.0.sql` (the fixture sorts by `Version.Parse` of the file name). The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it.
+The scripts are the **state**: what a new environment gets. `CREATE … IF NOT EXISTS` never alters a table that exists, so a change to a live table is a **migration**. A migration is an idempotent `ALTER` in `database/migrations/<YYYYMMDDHHmm>-<what-changes>.sql` (`202612031600-add-pedidos-estado.sql`). Do not name it after a version: nobody knows the version when the pull request is written. **A migration that must run before the deploy makes the pull request a breaking change**: `!` in its title, and its final `BREAKING CHANGE:` paragraph says which migration to run. The person who deploys runs it by hand, and nothing runs it for them. A merge to `main` deploys to development, so the migration runs on development before the pull request merges. It runs on production before the release pull request merges. An agent never runs a migration, or any DDL, against a shared database: it writes the file and gives the person the command. The migrations are idempotent, so you can always run the whole folder, in name order. The date prefix sorts them in the order that they were written, and the fixture sorts them the same way. The test fixture runs the folder after the state scripts, so a wrong migration fails the suite. A missing migration cannot fail there, because the scripts create the tables complete. So review a change to `tables.sql` with its migration beside it.

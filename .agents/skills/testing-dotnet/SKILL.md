@@ -63,12 +63,12 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
             await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
         }
 
-        // The migrations run after the state, by version (6.9.0 before 6.10.0), not by name.
+        // The migrations run after the state, in name order: the date prefix (202612031600-…) keeps the order they were written in.
         string migrations = Path.Combine(AppContext.BaseDirectory, "database", "migrations");
         if (Directory.Exists(migrations))
         {
             foreach (string script in Directory.GetFiles(migrations, "*.sql")
-                .OrderBy(f => Version.Parse(Path.GetFileNameWithoutExtension(f))))
+                .Order(StringComparer.Ordinal))
             {
                 string sql = await File.ReadAllTextAsync(script, TestContext.Current.CancellationToken);
                 await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
@@ -94,7 +94,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>;
 ```
 
-- **The schema comes from the repository's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in version order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
+- **The schema comes from the repository's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in name order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
 - **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely.
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.
