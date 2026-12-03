@@ -37,7 +37,7 @@ test/
 └─ <Service>.<Module>.Tests/      one suite per project (an API with endpoint-only modules: one suite for the host)
 ```
 
-- **The layers are folders inside the module's project**, not projects of their own. Review and the namespaces hold the dependency rule of `clean-architecture`. Domain imports nothing from the other folders. Application imports only Domain and the module's contracts package, whose events it builds and returns (see `ddd-dotnet`). Infrastructure and Presentation import only inward and never each other. A module therefore stays one unit to add, move or delete. A module holds **the layers it needs**: a worker's module has all four. A webhook module that only turns a request into an event has only `Presentation/`; it still authenticates its sender and validates the request (see *HTTP endpoints*). A module's `.csproj` references contracts packages — its own and those it consumes — and the service's shared kernels it uses, never another module's project.
+- **The layers are folders inside the module's project**, not projects of their own. Review and the namespaces hold the dependency rule of `clean-architecture`. Domain imports nothing from the other folders. Application imports only Domain, the module's contracts package, whose events it builds and returns (see `ddd-dotnet`), and its aggregate's DbContext in Infrastructure, the accepted coupling of `clean-architecture`. Infrastructure and Presentation import only inward and never each other. A module therefore stays one unit to add, move or delete. A module holds **the layers it needs**: a worker's module has all four. A webhook module that only turns a request into an event has only `Presentation/`; it still authenticates its sender and validates the request (see *HTTP endpoints*). A module's `.csproj` references contracts packages — its own and those it consumes — and the service's shared kernels it uses, never another module's project.
 - **The host references every module project** and nothing else of theirs but their `<Module>Context`.
 - The module takes its name from the ubiquitous language (`Pedidos`, `Expedientes`), and so does its aggregate. So `Pedidos` is both the namespace segment and the type. Inside the module, where the namespace would shadow the type, the code reaches it as `Domain.Pedidos`. The code reaches the module's contracts context as `Contracts.Pedidos.PedidosContext`, since the runtime's own `PedidosContext` hides it. Both forms are the convention, not a smell — in `src/`; the `using PedidosAggregate = …` alias is the tests' idiom (see `testing-dotnet`), not production's. `Contracts`, `Query` and `Shared` are **reserved segments**: no module may take one as its name.
 
@@ -94,7 +94,7 @@ host.Run();
 ```
 
 - **`ProgramBuilder.AddBuilder`** does the whole composition: logging, the cross-cutting infrastructure (bus, scheduler, HTTP pipeline services), then every module. The modules come as `.AddPedidosContext(builder.Configuration)` and the `Map…Context` calls, one line per module, in one place.
-- **`ProgramApplication.AddApplication`** is the post-build seam. In an API, it holds the HTTP middleware pipeline and the endpoint maps; in a worker, it is a pass-through. Keep it as the hook either way.
+- **`ProgramApplication.AddApplication`** is the post-build seam. In a worker, it is a pass-through. An API starts from `WebApplication.CreateBuilder(args)` instead, so `AddBuilder` extends `WebApplicationBuilder` and `AddApplication` extends `WebApplication`, where it holds the HTTP middleware pipeline and the endpoint maps. Keep it as the hook either way.
 - `Program.cs` holds only what must run before the builder exists (an `AppContext.SetSwitch`).
 - No business logic, no use case, no query in the host. An operator's tool (a one-off hosted service) lives there commented out, never registered by default.
 
@@ -115,7 +115,7 @@ Two rules apply to every exposure:
 
 | Piece | Name | Where | Published |
 | --- | --- | --- | --- |
-| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; its own SemVer, apart from the service's, a major when a message breaks (the major names the topics) | yes, a NuGet package per module |
+| The module's messages — the Published Language | `<Service>.Contracts.<Module>` | its own repository; its own SemVer, apart from the service's, a major when a message breaks or the topics must be created again (the major names the topics) | yes, a NuGet package per module |
 | The read model | `<Service>.Query` | its own repository; its own SemVer, a major when a column goes, is renamed or changes its type | yes, one package |
 | A shared kernel | `<Service>.Shared.<X>` | `src/` of the service | **never** — internal to the service |
 
