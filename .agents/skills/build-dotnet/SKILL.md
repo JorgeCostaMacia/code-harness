@@ -7,9 +7,9 @@ description: >-
   package, versioning a release, packing or publishing a NuGet package,
   configuring nuget.config or a private feed, or when a restore or a build
   fails on the audit gate or on a lock file. It encodes: the three-tier
-  Directory.Build.props, one VersionPrefix per repository (a contracts or
-  read-model repository shares the service's major and keeps its own minor
-  and patch), Central Package Management, lock files only where the
+  Directory.Build.props, one VersionPrefix per repository that publishes
+  packages, a service versioned by its tag, a read model with its own
+  SemVer, Central Package Management, lock files only where the
   repository deploys, a three-day minimum age for third-party versions, the
   NuGet audit as a build gate, global.json, packing metadata for libraries,
   packages published only by the release pipeline, exceptions to the wait
@@ -37,9 +37,11 @@ The conventions every repository follows. This skill does not explain how MSBuil
 
 ## Versions
 
-- **One `VersionPrefix`, in the root props**, versions what the repository delivers — the service's image, or every package of a library at once (lockstep). No project sets `<Version>`: it would override the prefix.
-- **A piece released on its own cycle** — the contracts, a read model (`<Service>.Query`) — lives in a repository of its own, with its own root `VersionPrefix`. Its **major is the service's**: a new major moves both repositories together. Its minor and patch are its own, and move when the piece changes. A service repository never carries a second version inside it.
-- SemVer: a feature is a minor, anything a consumer cannot see (tests, docs, a dependency bump) a patch, a breaking change a major. Never publish a version to the feed twice.
+- **A repository that publishes packages has one `VersionPrefix`, in the root props**, for every package at once (lockstep). No project sets `<Version>`: it would override the prefix. CI publishes a prerelease (`-dev.<run>`) on each merge to `main`, and the tag `v<VersionPrefix>` publishes the stable version, as `git-workflow` says.
+- **A service (a worker, an API) keeps no version in its files.** Its version is its tag `vX.Y.Z`, which builds and deploys its image. Its **major is the major of the `<Service>.Contracts.*` packages** that it references, and they all share it; CI checks it on the tag. Its minor and patch come from its own commits. A new major goes in this order: the contracts' release, the pull request that moves the service to them, then the service's tag.
+- **The contracts** live in a repository of their own, with their own root `VersionPrefix`. Their major is the service's; their minor and patch are their own, and move when the contracts change.
+- **A read model (`<Service>.Query`)** lives in a repository of its own, with its own root `VersionPrefix` and its own SemVer, not tied to the service's: a major when it removes or renames a column or changes its type, a minor when it adds one. A table change is still two pull requests, one in each repository, and the service's ships first.
+- SemVer: a feature is a minor, anything a consumer cannot see (tests, docs, a dependency bump) a patch, a breaking change a major. Never publish a version to the feed twice. A release never references a prerelease (`-dev`, `-rc`) of another package.
 - **Only the release pipeline publishes.** A version reaches the feed only through the repository's release pipeline in CI. Never push a package to a feed (`dotnet nuget push`). If the person asks for a push, point them to the release pipeline.
 
 ## Central Package Management

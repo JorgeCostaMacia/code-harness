@@ -19,7 +19,7 @@ description: >-
 
 The .NET *how* of the two-level model defined in `ddd` (load it for the *why*). **FluentValidation is the accepted core coupling** for validation. The choice is deliberate and evaluated: do not wrap it and do not replace it. This skill covers validators for anything: a request, a query criterion, a domain type. `ddd-dotnet` says how a domain model applies them: which validator each type builds, and when.
 
-**The libraries:** the shared `ValidationException` base is `JorgeCostaMacia.DDD.Exception`'s, in [ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet), and its HTTP rendering is `JorgeCostaMacia.Http.ProblemDetails`'s, in [http-dotnet](https://github.com/JorgeCostaMacia/http-dotnet). How they work inside is their READMEs'; this skill is how the code validates.
+**The libraries:** the shared `ValidationException` base and the base validators come from the DDD library, `JorgeCostaMacia.DDD.*` in this family ([its docs](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/docs) list what each base validator checks). Its HTTP rendering is `JorgeCostaMacia.Http.ProblemDetails`'s, in [http-dotnet](https://github.com/JorgeCostaMacia/http-dotnet). How they work inside is their docs'; this skill is how the code validates.
 
 ## The two levels, realized
 
@@ -63,7 +63,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 - **Two ways to obtain a validator, one shape.** Where a container exists, resolve the validator from DI, the standard FluentValidation way (requests, query criteria; see *Boundary*). **Where there is no container**, such as inside a static factory, assemble it with `XValidator.Create()`: the chain builds itself and needs no injection. The constructor takes its ingredients, and this lets the same validator serve both ways.
 - **Ctor receives ingredients; `Create` fabricates complete.** A validator with nothing to compose keeps a parameterless ctor and a trivial `Create() => new XValidator();`.
-- **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`. That exception is *not* `JorgeCostaMacia.DDD.Exception`'s base, which is the one a bus retry policy excludes. So a malformed message would climb the whole retry ladder, and the bus would not park it.
+- **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`. That exception is *not* the domain's shared base, which is the one a bus retry policy excludes. So a malformed message would climb the whole retry ladder, and the bus would not park it.
 - **Compose, don't repeat**: `SetValidator` brings a part's rules under its property (an optional part adds `.When(v => v.Part is not null)`). `Include` brings a validator hierarchy's rules onto the same object, such as a derived type that includes its base's. The documentation only promises `Include` for the same type. Across the hierarchy, it works through `IValidator<in T>`'s contravariance, and the suites pin it. Cross-field rules are the composing validator's own.
 - One `ValidateAndThrow` reports **every** failure with its property path (`Email.Value`, `Total`) in one exception — the full report `ddd` asks for. The pattern recurses through any depth of parts.
 - **Per-call, no caching**: each validation builds a new validator (`XValidator.Create().ValidateAndThrow(x)`). Construction costs a few gen0 allocations, because FluentValidation caches compiled accessors globally. So a cached static instance is at most a later optimization, and only when a profiler shows the need. Never cache a validator with a bound on "now". The validator evaluates that bound when its constructor runs, and a cached one would freeze it at process start.
@@ -73,16 +73,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 ## Writing the rules
 
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so an empty value may report two failures (`NotEmpty` and the `Must`) — accepted. Other validators can include a validator, so it must not decide how a chain it is part of stops.
-- **A base validator rejects only what is not the type — and most check nothing at all.**
-  - `StringValueObjectValidator`, `Int`, `Long`, `Decimal`, `Double`, `Float`, `Bool`, `Byte` and `Time` carry no rule (an empty string passes, and so does midnight).
-  - `Uuid` is not empty.
-  - `DateTime` and `Date` (a calendar date, over `DateOnly`) are not empty, after 1900 and at most a century ahead, and `DateTimeUtc` includes `DateTime`'s.
-  - `PageNumber` / `PageSize` are above zero.
-  - `GroupBy` and `OrderBy` are not empty, and `OrderType` is one of its closed list.
-  - `Email`, `Ipv4` and `Json` check their format.
-  - `Uri` is not null, and its format is the `Uri` type's own.
-
-  A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
+- **A base validator rejects only what is not the type — and most check nothing at all.** A string base accepts an empty string, a number base any number. The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
 - **Bounds are literals in the rule**, never a public constant to clamp against, and two tests either side pin them.
 - **Messages**: a custom check names its rule and says what it expected:
 
@@ -97,7 +88,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 ## The ValidationException
 
-`<X>ValidationException` derives the shared base: `JorgeCostaMacia.DDD.Exception`'s `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors (`JorgeCostaMacia.Http.ProblemDetails` renders it). The rest of a domain's exceptions (`NotFound`, `Exist`) belong to `ddd-dotnet`.
+`<X>ValidationException` derives the shared base, `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors (`JorgeCostaMacia.Http.ProblemDetails` renders it). The rest of a domain's exceptions (`NotFound`, `Exist`) belong to `ddd-dotnet`.
 
 ## Boundary — standard FluentValidation, when there is one
 
