@@ -140,6 +140,8 @@ public void AddBuilder_ComposesAValidContainer()
 }
 ```
 
+In an API, `AddBuilder` extends `WebApplicationBuilder`: build it with `WebApplication.CreateBuilder(new WebApplicationOptions())` instead, and the rest stays the same.
+
 This test catches a registration that does not resolve, or a scoped service that a singleton captures, before a deploy. It also lets thin adapters go without tests of their own (see `testing`).
 
 ## HTTP hosts — through the real pipeline

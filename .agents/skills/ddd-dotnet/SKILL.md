@@ -73,7 +73,10 @@ private static new string Convert(string value) => value;
 
 // the store keeps microseconds: one value in memory, on the wire and in the table
 private static new DateTime Convert(DateTime value)
-    => new DateTime(value.Ticks - (value.Ticks % TimeSpan.TicksPerMicrosecond), value.Kind);
+{
+    DateTime utc = DateTimeUtcValueObject.Convert(value);
+    return new DateTime(utc.Ticks - (utc.Ticks % TimeSpan.TicksPerMicrosecond), DateTimeKind.Utc);
+}
 ```
 
 - A layer states its policy when it hides `Convert`. Keep the policy uniform across the layer: when the layer keeps the source's text, every string VO of it passes through, not only one of them.

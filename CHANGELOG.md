@@ -1,6 +1,6 @@
 # Changelog
 
-Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
+Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
 ## [4.0.1](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.0...v4.0.1) (2026-12-03)
 
