@@ -16,7 +16,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 | --- | --- |
 | `principles` | Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging. |
 | `dotnet` | The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL. |
-| `bus` | The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport. |
+| `bus` | The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka and RabbitMQ transports. |
 | `node` | The Node.js realization of the principles: the build with pnpm and supply-chain hardening, the TypeScript code style (Prettier, ESLint, strict types), testing with Vitest and Playwright, and Astro sites. |
 
 ### Skills in `principles`
@@ -50,6 +50,7 @@ The skills for how work moves (git, pull requests, plans, guards, writing rules)
 | --- | --- |
 | [bus-dotnet](.agents/skills/bus-dotnet/SKILL.md) | You send, publish or handle messages in .NET with the JorgeCostaMacia.Bus family. |
 | [bus-kafka-dotnet](.agents/skills/bus-kafka-dotnet/SKILL.md) | A .NET service uses Kafka through the JorgeCostaMacia.Bus family: its topics, partitions, consumer groups and users. |
+| [bus-rabbitmq-dotnet](.agents/skills/bus-rabbitmq-dotnet/SKILL.md) | A .NET service uses RabbitMQ through the JorgeCostaMacia.Bus family: its exchanges, queues, deploy order and users. |
 
 ### Skills in `node`
 
