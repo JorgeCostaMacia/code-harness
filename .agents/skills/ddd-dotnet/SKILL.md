@@ -21,7 +21,7 @@ The .NET *how* of the model defined in `ddd` (load it for the *why*). `validatio
 
 ## The base types
 
-The building blocks come from a DDD library: a base for each kind of value object, an aggregate base that collects events, the entity and domain-event markers, and a domain exception hierarchy. Derive from them, and never redeclare them. This family uses the `JorgeCostaMacia.DDD.*` packages: [their docs](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/docs) list each base type, what its validator checks and its exact API, and its `samples/Shop` shows a whole module.
+The building blocks come from a DDD library: a base for each kind of value object, an aggregate base that collects events, the entity and domain-event markers, and a domain exception hierarchy. Derive from them, and never redeclare them. This family uses the `JorgeCostaMacia.DDD.*` packages: [their docs](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/docs) list each base type, what its validator checks and its exact API, with one `Order` example that runs through every page.
 
 ## Value objects
 
@@ -65,11 +65,11 @@ internal sealed record PedidosReferencia : LongValueObject
 
 ### Convert — the one place a value is altered
 
-The base's `protected static Convert` is the only place where a value changes on its way in. It converts the input to **the base's representation**: `StringValueObject` trims, `DateTimeUtcValueObject` yields an instant in UTC. A derived VO whose type represents something else **hides it** — `private static new` — and every factory picks it up:
+The base's `protected static Convert` is the only place where a value changes on its way in. It converts the input to **the base's representation** (the library docs say what each base does). A derived VO whose type represents something else **hides it** — `private static new` — and every factory picks it up:
 
 ```csharp
 // fidelity: a layer that only stores what arrives keeps the source's text as it came
-private static new string Convert(string value) => value;
+private static new string Convert(string value) => value ?? throw new ArgumentNullException(nameof(value));
 
 // the store keeps microseconds: one value in memory, on the wire and in the table
 private static new DateTime Convert(DateTime value)
@@ -87,7 +87,7 @@ private static new DateTime Convert(DateTime value)
 
 - **A VO never pulls a value into range.** Out of range is a caller's mistake and its `Create` throws the typed exception.
 - **No `Default` and no public `Max`.** A default is call-site policy; a public bound is an invitation to clamp against it. The bound is a literal in the validator, pinned from both sides (see `validation-dotnet`).
-- **A base rejects only what is not the type** — and most bases check nothing (`validation-dotnet` lists what each one does). Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
+- **Most bases check nothing; some carry a net** (a finite number, a date range, an email format, a page size). The library docs list what each base checks. Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
 
 ### A composite value object
 
@@ -154,7 +154,7 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
 - **The type builds its validator with `Create()` and never resolves it from DI.** A type validates inside its own static `Create`, where there is no container. Its rules are pure, so there is nothing to inject. `XValidator.Create()` assembles the whole chain, and the type reaches it through one `private void Validate() => XValidator.Create().ValidateAndThrow(this);`.
 - **Only `Create` validates.** `From` and the hydration constructor never validate. `From` builds a composite from unvalidated parts, and the hydration of N rows must not validate them again.
 - **A value object's validator `Include`s its base's** (`Include(DateTimeUtcValueObjectValidator.Create())` through the constructor) and adds the field's own rule, so the base's type checks always run. Its exception derives the base's (`DateTimeValueObjectValidationException`…).
-- **The aggregate's validator composes its parts**: one `SetValidator` per value-object property, plus the aggregate's own cross-field rules. For an optional property, the rule selects `v.Part!` and guards it with `.When(v => v.Part is not null)`. One `ValidateAndThrow` in `Create` reports every failure, with its property path, in one `<X>ValidationException`.
+- **The aggregate's validator composes its parts**: one `SetValidator` per value-object property, one rule per field that is not a value object (the identity: `RuleFor(v => v.Id).NotEmpty()`), plus the aggregate's own cross-field rules. For an optional property, the rule selects `v.Part!` and guards it with `.When(v => v.Part is not null)`. One `ValidateAndThrow` in `Create` reports every failure, with its property path, in one `<X>ValidationException`.
 
   ```csharp
   // in PedidosValidator's constructor
@@ -176,7 +176,7 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
 
 ## The exception family
 
-Each concept ships its typed exceptions, one file each, deriving the library's bases: `<X>ValidationException` (raised by its validator), `<X>NotFoundException`, `<X>ExistException`.
+Each concept ships its typed exceptions, one file each, deriving the library's bases: `<X>ValidationException` (raised by its validator), `<X>NotFoundException`, `<X>ExistException`, and `<X>ErrorException` for a broken business rule (400, its errors in `Errors`).
 
 - Each carries a **fixed GUID code**, a literal in its convenience constructor, so occurrences trace across logs and responses whatever the wording. The code is a **UUIDv7** (`Guid.CreateVersion7()`). Whoever writes the file mints a new one for each exception type and never copies it from a neighbour. If a generator stamps one GUID into every file it writes, seventy exceptions share one code. That code then identifies none of them. Nothing in the language checks it, so the host suite does: one convention test asserts every exception's code is distinct across the solution (see `testing-dotnet`).
 - Two constructors: the full tuple (transport) and the convenience one producers use.
