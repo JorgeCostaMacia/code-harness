@@ -24,7 +24,7 @@ Priority order when they conflict: **consistency > understandability > specifici
 - **Tell, don't ask**: move behavior to where the data lives instead of pulling data out to decide elsewhere. Chains like `a.getB().getC().doThing()` couple the caller to the whole path (Law of Demeter).
 - **Wrap primitives that carry rules.** An email, a money amount, a page size: if it has validation or invariants, give it a type (a value object). Then invalid values cannot exist.
 - **First-class collections** when a collection has behavior of its own (invariants, filtering rules, aggregation); if it's just a list, keep it a list.
-- **Fail fast**: validate at the boundary/construction and throw with a message that says *what* and *which value*; do not continue with bad state. Never correct a bad value silently — no clamping into range, no default filled in: reject it. A default is policy, and policy belongs to the caller.
+- **Fail fast**: validate at the boundary/construction and throw with a message that says *what* and *which value*; do not continue with bad state. Never correct a bad value silently — no clamping into range, no default in place of a value that came wrong: reject it. A default for a value that did not come (an option left unset) is fine when it is documented; it is policy, and the caller can override it.
 - **Immutability by default** where the language makes it cheap; mutation is an optimization that needs a reason.
 
 ## Comments
