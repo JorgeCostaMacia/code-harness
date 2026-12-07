@@ -72,6 +72,10 @@ How the model meets the store, for any provider. The per-aggregate `DbContext` a
 - An operation reads and writes through **one** context, so the change tracker keeps the original values a concurrency check compares against.
 - Tests and tools take **a fresh context per step** (seed, act, assert), so the tracker never answers a question the store should.
 
+## Logging a failed save
+
+A host that uses EF Core passes `new DbUpdateExceptionDestructurer()` (`Serilog.Exceptions.EntityFrameworkCore`) to `WithDefaults(...)` (see `logging-dotnet`). Else the log reads a `DbUpdateException` by reflection and writes every tracked entity of the context into one line.
+
 ## Against the real schema
 
 **Only authorized people change the schema, at authorized moments.** The service's database user has no DDL rights: it reads and writes data, and never creates or alters a table. So the schema lives in `database/` as SQL: the state scripts and the migrations. A person with the rights runs it by hand before the version deploys. EF never creates or changes the schema: no `EnsureCreated`, no EF migrations. EF migrations also keep one history per context, and each aggregate has its own context. That is too much for a rare change that would end as a hand-run script anyway. What the model holds only to create a database (`UseCollation`, `HasIndex`) has no effect here, so do not write it.
