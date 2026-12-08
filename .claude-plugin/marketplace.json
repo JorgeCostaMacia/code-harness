@@ -3,7 +3,7 @@
   "owner": {
     "name": "Jorge Costa Maciá"
   },
-  "description": "Agent skills for how code is written: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and their Node.js realizations with Astro.",
+  "description": "Tooling for how AI coding agents write code: stack-agnostic principles (SOLID, clean architecture, DDD, testing, logging, messaging) and their .NET realizations, the .NET message bus, and their Node.js realizations with Astro.",
   "plugins": [
     {
       "name": "principles",

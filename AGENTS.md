@@ -1,6 +1,6 @@
 # code-harness
 
-A Claude Code plugin marketplace: skills for how code is written. Every skill lives once in `.agents/skills/`, and the marketplace groups the skills into plugins by topic.
+A Claude Code plugin marketplace: the tooling for how agents write code, as skills. Every skill lives once in `.agents/skills/`, and the marketplace groups the skills into plugins by topic.
 
 ## Always
 
