@@ -87,7 +87,7 @@ private static new DateTime Convert(DateTime value)
 
 - **A VO never pulls a value into range.** Out of range is a caller's mistake and its `Create` throws the typed exception.
 - **No `Default` and no public `Max`.** A default is call-site policy; a public bound is an invitation to clamp against it. The bound is a literal in the validator, pinned from both sides (see `validation-dotnet`).
-- **A base checks only its own net, and some check nothing.** A string, an integer, a bool or a time base checks nothing; the others carry a net (a finite number, a date range, a UUID that is not empty, an email or a JSON format, a page size above zero). The library docs list what each base checks. Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
+- **A primitive base accepts every value of its type, and a base with a meaning checks that meaning.** A string, number, bool, date, time or UUID base accepts every value (a float or a double only a finite one), `0001-01-01` and an empty UUID included. An email, IPv4, JSON, URI or paging base checks its format or its bound. The library docs list what each base checks. Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator: a derived validator can add a rule but never remove one that it includes.
 
 ### A composite value object
 
@@ -172,7 +172,7 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
       .When(v => v.Urgente.Value);
   ```
 
-- **Which layer holds a content rule** follows `ddd`. In a layer that only stores what arrives, a payload VO has a validator that only `Include`s its base's. The field's rule, such as a length or a format, lives in the VO of the layer that owns the content. The storing layer's own rules are on its identity and its own metadata.
+- **Which layer holds a content rule** follows `ddd`. In a layer that only stores what arrives, a payload VO derives the base of its primitive (a string, a number, a date, a UUID), never a base with a meaning (an email, a JSON, a URI), and its validator only `Include`s that base's. So the layer stores every value of the type that arrives, `0001-01-01` and an empty UUID included. The field's rule, such as a date range, a length or a format, lives in the VO of the layer that owns the content. The storing layer's own rules are on its identity (not empty) and its own metadata.
 
 ## The exception family
 
