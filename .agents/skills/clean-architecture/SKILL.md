@@ -31,10 +31,10 @@ No single book describes this architecture — three do, each answering one ques
 
 | Layer | Owns | Never contains |
 | --- | --- | --- |
-| **Domain** | entities, aggregates, value objects, domain events, domain errors, validation rules | ORM/serializer/transport types, IO. A stack skill MAY declare specific libraries as **accepted core couplings** — deliberate and named, never accidental. |
+| **Domain** | entities, aggregates, value objects, domain events (or the contract declares them: the stack skill decides), domain errors, validation rules | ORM/serializer/transport types, IO. A stack skill MAY declare specific libraries as **accepted core couplings** — deliberate and named, never accidental. |
 | **Application** | the use cases — orchestration: build/validate domain objects, execute the change, raise events. **[our convention]** Use-case services are **concrete — no interface per use case** (Martin draws an input-port interface in front of the interactor): a use case has exactly one implementation by definition, and an interface with a single implementer and no seam requirement is speculative (see `solid`). | presentation or transport concerns; business rules (they belong in Domain) |
 | **Infrastructure** | adapters that touch the outside: persistence, external clients, IO. Mapping between persistence shape and domain lives here (the boundary owns its contract). | business logic, use-case orchestration |
-| **Presentation** | the delivery mechanisms — HTTP endpoints, bus consumers, CLI, jobs — **thin**: validate/convert input → call an Application service → return/publish. Mapping between transport contracts and domain lives here. | business logic of any kind |
+| **Presentation** | the delivery mechanisms — HTTP endpoints, bus consumers, CLI, jobs — **thin**: validate/convert input → call an Application service → return/publish. Mapping from the incoming transport contracts to the Application's input lives here. | business logic of any kind |
 
 Layer names are the de-facto standard (and nearly Evans' own — see the name mapping below). Evans defines the Presentation layer as the layer that interprets commands from the outside. In his words, **"the external actor might sometimes be another computer system rather than a human user"**. So a bus consumer is this layer, exactly as a controller is.
 

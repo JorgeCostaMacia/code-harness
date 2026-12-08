@@ -23,24 +23,26 @@ The style is **enforced, not suggested**: `.editorconfig` + `EnforceCodeStyleInB
 Microsoft's own C# conventions recommend `var` where the type is evident, the concise `new()` where the variable's type is already written, and collection expressions `[…]` for every collection. This style turns the three off, because people read the code without an IDE. In a diff, a review or a generated file, a spelled-out type is the only type the reader gets. The `.editorconfig` analyzer turns off `var` (`csharp_style_var_* = false:warning`). A CI grep catches `new()` and `new[]`: the `false` knobs only stop the IDE from generating them, and they don't flag what is already written. A second grep catches `[…]`, because `dotnet_style_prefer_collection_expression = false` flags nothing either. Everything else about layout follows those same conventions: Allman braces, four spaces, one statement and one declaration per line, a break before a binary operator.
 
 - **No `var`.** `Pedidos aggregate = …`, `List<Command> commands = …`.
-- **No target-typed `new()`** — `new PedidosExtractService(context)`, never `new(context)`. The analyzer can't flag it; a CI grep guard does:
+- **No target-typed `new()`** — `new PedidosExtractService(context)`, never `new(context)`. The analyzer can't flag it; a CI guard does, over the whole repository:
 
   ```bash
-  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test | grep -vE '\bwhere\b[^=]*\bnew\(\)'
+  grep -rnE '\bnew\(|new\[\]' --include='*.cs' --exclude-dir=obj --exclude-dir=bin . \
+    | awk '{ s = $0; gsub(/(^|[^A-Za-z0-9_])where[^=;{]*new\(\)/, " ", s)
+             if (s ~ /(^|[^A-Za-z0-9_])new\(|new\[\]/) { print; f = 1 } } END { exit !f }'
   ```
 
-  (`new()` in a `where` constraint — `where T : new()`, `where T : class, new()` — is the one allowed form.)
+  (`new()` in a `where` constraint — `where T : new()`, `where T : class, new()` — is the one allowed form. The guard removes the constraint from a copy of the line, so a `new()` after it on the same line still fails.)
 - **No collection expressions** `[]`, no implicit `new[] { … }`: `new List<string>()`, `new string[] { "a", "b" }`, `Array.Empty<T>()`, `ImmutableList.Create(...)`. The first grep catches `new[]`. A second one catches `[…]` in two shapes. The first shape is a `[` opened right after `=`, `=>`, `return`, `(` or `,` and closed before `;`, `,` or `)`. The second is a `[` left at the end of an assignment or alone on its line (a multi-line one, Allman style). Attributes, indexers, array types and list patterns never match it:
 
   ```bash
-  grep -rnE '(=|=>|return|\(|,)[[:space:]]*\[[^]]*\][[:space:]]*[;,)]|(=|=>|return)[[:space:]]*\[[[:space:]]*$|^[[:space:]]*\[[[:space:]]*$' --include='*.cs' --exclude-dir=obj --exclude-dir=bin src test
+  grep -rnE '(=|=>|return|\(|,)[[:space:]]*\[[^]]*\][[:space:]]*[;,)]|(=|=>|return)[[:space:]]*\[[[:space:]]*$|^[[:space:]]*\[[[:space:]]*$' --include='*.cs' --exclude-dir=obj --exclude-dir=bin .
   ```
 
 ## Shape
 
 - **Braces always**, opening brace on its own line. An empty body may close on the same line (`: base(value) { }`, `private Pedidos() { }`). An empty type body is the `;` form (`public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>;`).
 - **A blank line before `return`** (unless it is the block's only statement).
-- **120 columns is the reference width, and a list is all on one line or all vertical — never mixed.** A vertical list has one element per line, `) : base(…)` on its own line, and the break **before** a binary operator. The kind of a list decides whether it goes vertical, so a reviewer can check it, in `src/` and `test/` alike. A seeded sixteen-argument `Create(…)` on one line in a test is exactly where someone inserts the next field by counting nulls:
+- **120 columns is the reference width, and a list is all on one line or all vertical — never mixed.** A vertical list has one element per line, and the break **before** a binary operator. A vertical **declaration** closes with `)` alone on its line (or `) : base(…)`), and a vertical **call** closes on its last argument (`cancellationToken);`). The kind of a list decides whether it goes vertical, so a reviewer can check it, in `src/` and `test/` alike. A seeded sixteen-argument `Create(…)` on one line in a test is exactly where someone inserts the next field by counting nulls:
 
   | List | Rule |
   | --- | --- |
@@ -49,12 +51,12 @@ Microsoft's own C# conventions recommend `var` where the type is evident, the co
   | Any other call, initializer or boolean chain | **By width**: one line when it fits in 120, vertical when it doesn't. This includes the base calls of infrastructure (a converter's, a worker's) and fixed metadata that no field ever joins: a bus message's `) : base(aggregateId, aggregateCorrelationId, aggregateOccurredAt, aggregateConsumers)`, the tracing ids of an HTTP request or response. `Send(commands, transport, token)` and `PushProperty(name, value)` stay on their line. |
 
   If a **one-parameter** declaration does not fit, break it before its `=>` (or its `: base(…)`) and keep the parameter on its line. One parameter is not a list: only a signature that still overflows puts the parameter on a line of its own. A single expression with no natural break (a route constant, an interpolated string) may exceed the width. **Comments follow the same width**: split a `///` or `//` line over 120 at a word boundary, with the same prefix and indentation. The content of a `<code>` block is the exception. No tool enforces any of this, because `dotnet format` doesn't wrap. So it is the job of whoever writes the code, generators included. CSharpier is the mechanical version, but it collapses whatever fits its width: adopt it only if you accept that.
-- Expression-bodied members (`=>`) for one-liners; a block when there is more than one statement.
+- Expression-bodied members (`=>`) for one-liners; a block when there is more than one statement. A constructor always has a block body.
 - Prefer a `using` over full qualification; `global using`s only for what every file needs.
 
 ## Enforced by the analyzers
 
-The `.editorconfig` turns these into build errors. This section states them only so that a generator writes them right the first time. Use **file-scoped namespaces**, and the namespace **matches the folder**. Put the `using`s **outside** the namespace, `System` first. Give every member an **explicit accessibility**. A field that is never reassigned is **`readonly`**. **No primary constructors** is a rule too, but nothing enforces it: `csharp_style_prefer_primary_constructors = false` only stops the IDE from suggesting them. A reviewer catches them, until the grep learns to.
+The `.editorconfig` turns these into build errors. This section states them only so that a generator writes them right the first time. Use **file-scoped namespaces**, and the namespace **matches the folder**. Put the `using`s **outside** the namespace, `System` first. Give every member outside an interface an **explicit accessibility**. A field that is never reassigned is **`readonly`**. **No primary constructors** is a rule too, but nothing enforces it: `csharp_style_prefer_primary_constructors = false` only stops the IDE from suggesting them. A reviewer catches them, until the grep learns to.
 
 ## Names
 

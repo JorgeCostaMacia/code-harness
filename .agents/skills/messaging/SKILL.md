@@ -20,13 +20,13 @@ Message-driven systems fail in ways synchronous ones don't: messages arrive twic
 
 ## Commands and events — [canon: Hohpe & Woolf]
 
-- A **command** asks one service to do something (`PedidosExtract`). It has one handler and an imperative name, and the service can refuse it.
-- An **event** states that something happened (`PedidosLoaded`): any number of subscribers, named in the past tense, nobody can veto it.
+- A **command** asks one service to do something (`PedidosExtractCommand`). It has one handler and an imperative name, and the service can refuse it.
+- An **event** states that something happened (`PedidosLoadedEvent`): any number of subscribers, named in the past tense, nobody can veto it.
 - A service **owns** the commands it accepts and the events it publishes; it never publishes another service's events.
 
 ## Contracts are the published language — [canon: Evans' Published Language; the route convention is ours]
 
-- The **service's own contract** declares its messages and is released on its own. It **has its own version, apart from the service's**: each takes its SemVer from its own changes, and the contract's major moves only when a message breaks, or when the transport needs new topics (a new partition count in Kafka, see the transport skill). Consumers depend on the contract, never on the service.
+- The **service's own contract** declares its messages and is released on its own. It **has its own version, apart from the service's**: each takes its SemVer from its own changes, and the contract's major moves only when a message breaks, or when the person chooses new topics (the transport skill tells when). Consumers depend on the contract, never on the service.
 - **The contract's major is in the topic/route name** (`<service>.v6.<module>.<action>.event`). A breaking change is a new major: new topics, consumers move when they upgrade, nothing breaks in flight. A minor or patch never moves a topic — keep changes additive. A new major is the person's decision: when a change needs one, say so and wait; never start one on your own.
 - **A field crosses a chain of services producer-first, and nullable.** A consumer ignores what it does not know and uses a default for what it does not receive. So a new *optional* field is additive (a minor). The contract is released first, then the producer takes it, and each consumer follows at its own pace, in either order. A consumer can even map the column before the contract has the field; the column stays empty until the field arrives. A new *required* field cannot be additive: it lands in the next major, when the consumer moves topic. The store change (a column) goes in before the service that reads it.
 - Routes are names, not code. Derive them from one base for each module, in kebab case, with `.command` or `.event` suffixes. Then you can find a topic, its consumer group and its dead letter from each other.

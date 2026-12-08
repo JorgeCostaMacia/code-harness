@@ -80,7 +80,7 @@ Canon-anchored (Evans' *Domain-Driven Design*, Vernon's *Implementing DDD*): sec
 
 ## Domain events — [canon]
 
-- Named **past tense**, after the business fact: `<X>Created`, `<X>Loaded`, `<X>Deleted`. An event states something that **already happened** — subscribers react, they can't veto.
+- Named **past tense**, after the business fact, with the technical suffix `Event`: `<X>CreatedEvent`, `<X>LoadedEvent`, `<X>DeletedEvent`. Prefer the fact that the business names (`OrderPlacedEvent`) over a generic `Created`. An event states something that **already happened** — subscribers react, they can't veto.
 - Microsoft's microservices guidance separates **domain events** (inside the model) from **integration events** (the contract that crosses contexts), with an explicit mapping between the two. Vernon instead publishes the domain event itself through messaging, as part of the context's published language, and lets each consumer translate on its own side. **[our convention, with Vernon]** The context's published events *are* its domain events. The operation records on the root the event that its contract declares, so the model announces exactly what the outside sees. The root's own method or the use case builds it, as the stack skill decides. There is no second type, no mapping, and no in-process dispatcher that only copies fields. A separate internal event is justified only when the model needs to raise something it does not publish, or the two shapes diverge.
 - Collection/dispatch mechanics (how aggregates accumulate events, when they're published) → the stack skill.
 

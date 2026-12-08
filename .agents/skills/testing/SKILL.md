@@ -63,7 +63,7 @@ The *format* is per school and per stack tooling — all equivalent realizations
 - **Arrange – Act – Assert**, visually separated. One behavior per test; several asserts are fine when they verify facets of the same outcome.
 - Tests are **independent and order-agnostic**: no shared mutable state, no dependence on execution order; each test builds what it needs.
 - Shared builders/fixtures stay close to the tests that use them — a test file reads top-to-bottom without hunting elsewhere.
-- No timing-based tests: inject the clock or control the scheduler. Where the code reads the clock itself, assert the instant against a window that you capture just before and just after the call. A sleep in a test makes it fail at random, sooner or later.
+- No timing-based tests. Where the code reads the clock, assert the instant against a window that you capture just before and just after the call. A fixed sleep in a test makes it fail at random, sooner or later. To wait for something that happens on another thread or process (a message consumed, a job fired), poll its condition with a short delay and a deadline, and fail with a clear message when the deadline passes.
 
 ## Test data: Object Mother + Builder — [canon: Schuh & Punke's Object Mother, Pryce's Test Data Builder; our default]
 
@@ -91,7 +91,7 @@ The ladder — **use the most real rung you can afford**:
 
 1. **Real collaborator** whenever it's cheap — the real validator, the real value object.
 2. **Fake** (a working lightweight implementation — an in-memory provider/store) when the real thing needs infrastructure.
-3. **Mock only what you really cannot control**: a third-party API, the clock. Mock also to verify an *outbound* contract at an architectural boundary ("the event was published"), where the interaction IS the observable behavior.
+3. **Mock only what you really cannot control**: a third-party API. Mock also to verify an *outbound* contract at an architectural boundary ("the event was published"), where the interaction IS the observable behavior.
 
 Never mock the thing under test — a partially-mocked SUT tests the mock, not the code.
 

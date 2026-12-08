@@ -73,7 +73,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 ## Writing the rules
 
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so an empty value may report two failures (`NotEmpty` and the `Must`) — accepted. Other validators can include a validator, so it must not decide how a chain it is part of stops.
-- **A base validator rejects only what is not the type — and most check nothing at all.** A string base accepts an empty string, a number base any number. The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
+- **A base validator checks only its own net, and some check nothing.** A string base accepts an empty string, an integer base any integer; the others carry a net (a finite number, a date range, a UUID that is not empty, an email or a JSON format, a page size above zero). The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
 - **Bounds are literals in the rule**, never a public constant to clamp against, and two tests either side pin them.
 - **Messages**: a custom check names its rule and says what it expected:
 
@@ -84,11 +84,11 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
       .WithMessage("{PropertyName} must be an email");
   ```
 
-  A closed list needs no code: `.Must(_types.Contains).WithMessage("{PropertyName} must be one of " + string.Join(", ", _types))`. Built-in rules (`NotEmpty`, `LessThan`…) keep FluentValidation's own messages.
+  A closed list needs no code: `.Must(_types.Contains).WithMessage("{PropertyName} must be one of " + string.Join(", ", _types))`. Built-in rules (`NotEmpty`, `LessThan`…) keep FluentValidation's own messages. FluentValidation writes them in the server's UI culture, so the host fixes the language once at startup: `ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("en");`.
 
 ## The ValidationException
 
-`<X>ValidationException` derives the shared base, `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors (`JorgeCostaMacia.Http.ProblemDetails` renders it). The rest of a domain's exceptions (`NotFound`, `Exist`) belong to `ddd-dotnet`.
+`<X>ValidationException` derives the shared base, `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors. The rest of a domain's exceptions (`NotFound`, `Exist`, `Error`) belong to `ddd-dotnet`.
 
 ## Boundary — standard FluentValidation, when there is one
 

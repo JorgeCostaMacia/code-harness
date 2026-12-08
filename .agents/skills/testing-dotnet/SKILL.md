@@ -14,22 +14,22 @@ description: >-
 
 # Testing in .NET
 
-The .NET *how* of `testing` (load it for the *why*). xUnit v3 is the framework; doubles are hand-written fakes — no mocking library.
+The .NET *how* of `testing` (load it for the *why*). xUnit v4 (the `xunit.v3` package, 4.x) is the framework; doubles are hand-written fakes — no mocking library.
 
 ## The stack
 
-- **xUnit v3** (`xunit.v3`, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform**, which the root `global.json` selects as the test runner (see `build-dotnet`).
+- **xUnit v4** (the `xunit.v3` package, 4.x, plus `xunit.runner.visualstudio` for IDE discovery) on **Microsoft.Testing.Platform** v2, which the root `global.json` selects as the test runner (see `build-dotnet`).
 
   A test project is an executable (`<OutputType>Exe</OutputType>`), so every suite can also run on its own.
-- **Testcontainers** for real infrastructure (`Testcontainers.PostgreSql`, `.MariaDb`, `.Kafka`…), **`Microsoft.AspNetCore.Mvc.Testing`** for HTTP hosts.
+- **Testcontainers** for real infrastructure (`Testcontainers.PostgreSql`, `.MariaDb`, `.Kafka`…), **`Microsoft.AspNetCore.Mvc.Testing`** for HTTP hosts, and **`Microsoft.AspNetCore.TestHost`** for a library, which has no `Program` (see *HTTP hosts*).
 - Versions through Central Package Management like everything else; a test `.csproj` lists packages without versions.
 
 ## Layout
 
-- `test/<Project>.Tests/` — one test project per production project, its folders mirroring the production tree (`Domain/`, `Application/`…). An API whose modules are endpoints only has instead one suite for the host, with a file per endpoint (`Endpoints/<Module>EndpointTests.cs`). **One file per unit**: `<Unit>Tests.cs`, a `public sealed class <Unit>Tests`.
+- `test/<Project>.Tests/` — one test project per production project, its folders mirroring the production tree (`Domain/`, `Application/`…). An API whose modules are endpoints only has instead one suite for the host, with a file per endpoint (`Endpoints/<Module>EndpointTests.cs`). **One file per unit**: `<Unit>Tests.cs`, a `public sealed class <Unit>Tests`. A suite that needs real infrastructure (a broker, a database) can be a project of its own, `test/<Project>.IntegrationTests/`, so the unit suite runs without Docker. A project with nothing to test on its own (a marker, a base type that another package tests) has no suite.
 - `test/<Project>.Tests/Support/` — fixtures, test-data helpers and fakes, next to the tests that use them.
-- `test/Directory.Build.props` — the configuration every test project shares. It imports the root props, sets `IsPackable`/`IsPublishable` false and `OutputType` `Exe`, and references `xunit.v3` and the runner. It also adds `<Using Include="Xunit" />` and copies whatever the suites run against (the schema scripts) to the output. If every suite needs a helper, compile it in with `<Compile Include="…\Shared\X.cs" Link="Shared\X.cs" />`; do not copy it into each project.
-- The production project exposes its internals to its own suite only: `<InternalsVisibleTo Include="<Project>.Tests" />`. The domain stays `internal`; nothing becomes public for a test's sake.
+- `test/Directory.Build.props` — the configuration every test project shares. It imports the root props (and inherits `IsPackable` false from them), sets `IsPublishable` false and `OutputType` `Exe`, and references `xunit.v3` and the runner. It also adds `<Using Include="Xunit" />` and copies whatever the suites run against (the schema scripts) to the output. If every suite needs a helper, compile it in with `<Compile Include="…\Shared\X.cs" Link="Shared\X.cs" />`; do not copy it into each project.
+- The production project exposes its internals to its own suites only: `<InternalsVisibleTo Include="<Project>.Tests" />`. A library also opens them to the packages of the same repository that release with it, and to their suites. The domain stays `internal`; nothing becomes public for a test's sake.
 - The test namespace shadows the aggregate the way the module's does (`Shop.Pedidos.Tests` against the type `Pedidos`). So a test file that needs the type aliases it once: `using PedidosAggregate = Shop.Pedidos.Domain.Pedidos;`.
 
 ## Names
@@ -95,7 +95,7 @@ public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
 ```
 
 - **The schema comes from the repository's own scripts**, never from `EnsureCreated`: the state scripts, then `database/migrations/` in name order (see `efcore-dotnet`). `test/Directory.Build.props` copies the scripts to the output. `EnsureCreated` would build whatever the model says, so a mapping that drifted from the real tables would still pass. A new column goes into the model and the script together.
-- **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely.
+- **One container per collection**: the fixture is an `ICollectionFixture`, each test class carries `[Collection(nameof(PostgreSqlCollection))]` and takes the fixture in its constructor. xUnit runs a collection's classes one at a time, so the fixture starts the container once and the classes share it safely. Where each class must have a broker or a store of its own (a library's integration suite, whose classes change the broker's state), the fixture is an `IClassFixture` instead, and the classes run in parallel. A suite whose tests share process-wide state runs in a collection with `DisableParallelization = true`.
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.
 - **Mirror the host's process-wide switches** in `InitializeAsync` (an `AppContext.SetSwitch` the host's `Program` sets), or the suite runs under different rules than production.
@@ -147,9 +147,11 @@ This test catches a registration that does not resolve, or a scoped service that
 ## HTTP hosts — through the real pipeline
 
 - A `WebApplicationFactory<Program>` subclass, shared through an `ICollectionFixture`: one host for every endpoint suite, not one per class.
+- A library has no `Program`: its test builds a minimal `WebApplication` with `builder.WebHost.UseTestServer()` (`Microsoft.AspNetCore.TestHost`), maps the endpoints that the test needs, and calls it through `GetTestClient()`.
+- A test host whose logs can be large (a big body, a long payload) calls `builder.Logging.ClearProviders()`, so the console logger does not slow the run or fill its output.
 - Replace the outbound ports with **hand-written fakes** in `ConfigureTestServices` (`services.AddSingleton<IBus>(Bus)`). The fake records what the code published, and the test asserts on it.
 - Test the endpoints through the host: routing, binding, authentication, the exception handler and the request log all run as in production.
 
 ## Running
 
-`dotnet test` runs the suites through Microsoft.Testing.Platform. Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests` directly (`<Project>.Tests.exe` on Windows, or `dotnet <Project>.Tests.dll` on any system) — same tests, same exit code.
+`dotnet test` runs the suites through Microsoft.Testing.Platform, once per target framework: a multi-target suite needs the runtime of each target (the .NET 10 runtime next to the .NET 11 SDK). Run one suite with `dotnet test --project test/<Project>.Tests`, and one class with `-- --filter-class <Namespace>.<Class>`. `--logger` is a VSTest option, and MTP refuses it (`MTP0001`). Each built suite is also an executable: when a machine's `dotnet test` discovers nothing, run `test/<Project>.Tests/bin/<Configuration>/<tfm>/<Project>.Tests` directly (`<Project>.Tests.exe` on Windows, or `dotnet <Project>.Tests.dll` on any system) — same tests, same exit code.

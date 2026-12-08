@@ -52,7 +52,7 @@
     {
       "name": "bus",
       "source": "./.agents/skills",
-      "description": "The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka transport.",
+      "description": "The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka and RabbitMQ transports.",
       "version": "4.0.2",
       "author": {
         "name": "Jorge Costa Maciá",
@@ -61,7 +61,8 @@
       "license": "MIT",
       "skills": [
         "./bus-dotnet",
-        "./bus-kafka-dotnet"
+        "./bus-kafka-dotnet",
+        "./bus-rabbitmq-dotnet"
       ],
       "dependencies": [
         "dotnet"

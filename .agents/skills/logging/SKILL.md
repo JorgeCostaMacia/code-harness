@@ -43,7 +43,7 @@ An operation's outcomes share **one message** and differ by **level**, so the se
 | **Error** | the **operation** failed; the error travels as structured data, not in the message |
 | **Critical** | the **application** cannot continue — a startup failure, an unrecoverable state, the host going down |
 
-A test for Critical: *if the process still serves after the line, the line was not Critical.* A failed request or message is Error. An alert then needs no extra work: the rate of `message=X AND level=Error` over the total.
+A test for Critical: *if the process still serves after the line, the line was not Critical.* A failed message is Error. A request that fails for the caller's mistake (a 4xx, an expected domain error) is Warning; a 5xx or an unexpected exception is Error. An alert then needs no extra work: the rate of `message=X AND level=Error` over the total.
 
 ## Correlation in every scope
 
@@ -53,8 +53,8 @@ A test for Critical: *if the process still serves after the line, the line was n
 
 - **Cross-cutting logging is the pipeline's**: shared packages wire request logging, error logging, and environment and version enrichment once in the host. Never write them by hand in each service.
 - **Log a failure once, where the code handles it**: usually the pipeline that turns it into a response, a retry or a parked message. Logging it at every layer on its way up multiplies one failure into many lines; log-and-rethrow is noise.
-- **Application code logs its own events**: the line that says a handler, use case or job did its work, with its properties. A pipeline's request line can be that line for a handler: when the pipeline logs each request with its status and the properties that the handler pushed, the handler logs nothing more.
-- **Never log a secret, in any store**: passwords, tokens, API keys, connection strings, and the `Authorization`, `Cookie` and `Set-Cookie` headers. This rule wins over every rule that asks for a payload. A secret field of a payload or a request is marked, so that the log masks it. That mark is the rule, not an option. The logging library is expected to mask those headers and the marked fields by default.
+- **Application code logs its own events**: the line that says a handler, use case or job did its work, with its properties. A pipeline's request line does not replace it: what the code pushes into its own scope ends with that scope, before the pipeline writes the request line. The use case writes its own line, with its properties.
+- **Never log a secret, in any store**: passwords, tokens, API keys, connection strings, and the `Authorization`, `Cookie` and `Set-Cookie` headers. This rule wins over every rule that asks for a payload. A secret field of a payload or a request is masked: marked on its type, or named so that the logging library knows it. That is the rule, not an option. The logging library is expected to leave those headers out and to mask those fields by default. A raw body that the library cannot read field by field carries no secret, or stays out of the log.
 
 ## Observability over volume — [our convention]
 
