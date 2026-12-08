@@ -4,11 +4,11 @@
 
 # code-harness
 
-Agent skills for how code is written, for AI coding agents. You install them as a Claude Code plugin marketplace ([agentskills.io](https://agentskills.io) standard).
+Tooling for how AI coding agents write code: skills with the principles and their .NET and Node realizations. You install them as a Claude Code plugin marketplace ([agentskills.io](https://agentskills.io) standard).
 
 Every skill lives once, in `.agents/skills/`, and the marketplace groups the skills into plugins by topic. The stack-agnostic skills (`ddd`, `testing`, `logging`…) hold the principles. Each `-dotnet` skill is their .NET realization, and each `-node` skill their Node realization. The `dotnet` and `node` plugins depend on `principles`, so their installation brings the principles that they build on. Agents that read `.agents/skills/` directly, such as Cursor, can use the same skills without the marketplace.
 
-The skills for how work moves (git, pull requests, plans, guards, writing rules) are in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness).
+The tooling for how agents work (git, pull requests, plans, guards, writing rules) is in [agent-harness](https://github.com/JorgeCostaMacia/agent-harness).
 
 ## Plugins
 
