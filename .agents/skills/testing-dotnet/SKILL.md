@@ -5,7 +5,7 @@ description: >-
   the why). Use when creating or reviewing .NET test projects or tests:
   xUnit v3 on Microsoft.Testing.Platform, test project layout and shared
   test props, InternalsVisibleTo, test naming, cancellation tokens in tests
-  (xUnit1051), Testcontainers fixtures and collections, building the test
+  (xUnit1051), Testcontainers fixtures, collections and timeouts, building the test
   database from the repository's own scripts, test-data helpers, the host
   composition test, WebApplicationFactory host tests with hand-written fakes,
   and running the suites. It encodes the stack, the layout, the fixture
@@ -99,6 +99,8 @@ public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
 - **Each test resets what it uses** (`ResetAsync`, through `ExecuteDeleteAsync` — no raw SQL) and seeds its own data, so counts and slices are exact.
 - **A fresh context per step** (`NewContext()`): the Arrange, the Act and the Assert each use their own. Then the change tracker never answers a question that the database should answer.
 - **Mirror the host's process-wide switches** in `InitializeAsync` (an `AppContext.SetSwitch` the host's `Program` sets), or the suite runs under different rules than production.
+- **Every test on real infrastructure has a timeout**: `[Fact(Timeout = TestTimeout.Milliseconds)]`, with one `internal static class TestTimeout` per suite and the reason for its value in its comment. The value is above the longest wait that a test sets itself, so that wait fails first with its own message; three minutes is the usual value. A test that hangs then fails with its name and the run goes on, instead of the CI job ending at its own limit with no log. A unit test has no timeout.
+- A test with a timeout uses `TestContext.Current.CancellationToken` in its own body (xUnit1069): it passes the token to its helpers, as *Cancellation* says. Do not silence xUnit1069.
 - Docker must be running; the suites start their own containers.
 
 ## Test data
