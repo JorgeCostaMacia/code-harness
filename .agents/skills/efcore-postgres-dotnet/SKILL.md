@@ -26,7 +26,7 @@ entity
 ```
 
 - **A shadow property over `xmin`**: every Postgres row has it, so there is no column to add, nothing in the aggregate and no migration.
-- A save over a row that another writer changed after the read throws `DbUpdateConcurrencyException`. Let it propagate: the bus retries the message, and the use case decides again against the row as it now is. No retry loop in the service. In an HTTP host it is an unexpected exception: a 500, logged as `RequestCrash`, and the client sends the request again.
+- A save over a row that another writer changed after the read throws `DbUpdateConcurrencyException`. Let it propagate: the bus retries the message, and the use case decides again against the row as it now is. No retry loop in the service. In an HTTP host it is an unexpected exception: a 500, logged as `RequestFail` at Error, and the client sends the request again.
 - It works because the operation reads and writes through one scoped context, so the tracker holds the original `xmin`.
 - Only where writes can actually race. A table written by one sequential process doesn't need it.
 
