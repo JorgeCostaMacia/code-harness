@@ -19,7 +19,7 @@ description: >-
 
 The .NET *how* of the two-level model defined in `ddd` (load it for the *why*). **FluentValidation is the accepted core coupling** for validation. The choice is deliberate and evaluated: do not wrap it and do not replace it. This skill covers validators for anything: a request, a query criterion, a domain type. `ddd-dotnet` says how a domain model applies them: which validator each type builds, and when.
 
-**The libraries:** the shared `ValidationException` base and the base validators come from the DDD library, `JorgeCostaMacia.DDD.*` in this family ([its docs](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/docs) list what each base validator checks). Its HTTP rendering comes from [http-dotnet](https://github.com/JorgeCostaMacia/http-dotnet). How they work inside is their docs'; this skill is how the code validates.
+**The libraries:** the shared `ValidationException` base and the base validators come from the DDD library, `JorgeCostaMacia.DDD.*` in this family ([its docs](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/docs) list what each base validator checks). Its HTTP rendering is `JorgeCostaMacia.Http.ProblemDetails`'s, in [http-dotnet](https://github.com/JorgeCostaMacia/http-dotnet). How they work inside is their docs'; this skill is how the code validates.
 
 ## The two levels, realized
 
@@ -73,7 +73,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 ## Writing the rules
 
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so an empty value may report two failures (`NotEmpty` and the `Must`) — accepted. Other validators can include a validator, so it must not decide how a chain it is part of stops.
-- **Most base validators check nothing; some carry a net** (a finite number, a date range, an email format, a page size). A string base accepts an empty string, a number base any number. The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
+- **A base validator checks only its own net, and some check nothing.** A string base accepts an empty string, an integer base any integer; the others carry a net (a finite number, a date range, a UUID that is not empty, an email or a JSON format, a page size above zero). The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
 - **Bounds are literals in the rule**, never a public constant to clamp against, and two tests either side pin them.
 - **Messages**: a custom check names its rule and says what it expected:
 
@@ -88,7 +88,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 
 ## The ValidationException
 
-`<X>ValidationException` derives the shared base, `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors. The rest of a domain's exceptions (`NotFound`, `Exist`) belong to `ddd-dotnet`.
+`<X>ValidationException` derives the shared base, `ValidationException`, or the one its base type already extends (`DateTimeValueObjectValidationException`…). It carries a **fixed GUID code** and the failure list (`ImmutableList<ValidationFailure>`). The code is a UUIDv7 minted for that type and never copied; `ddd-dotnet` has the rule and names the test that guards it. At an HTTP boundary that list becomes per-field ProblemDetails errors. The rest of a domain's exceptions (`NotFound`, `Exist`, `Error`) belong to `ddd-dotnet`.
 
 ## Boundary — standard FluentValidation, when there is one
 

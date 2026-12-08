@@ -87,7 +87,7 @@ private static new DateTime Convert(DateTime value)
 
 - **A VO never pulls a value into range.** Out of range is a caller's mistake and its `Create` throws the typed exception.
 - **No `Default` and no public `Max`.** A default is call-site policy; a public bound is an invitation to clamp against it. The bound is a literal in the validator, pinned from both sides (see `validation-dotnet`).
-- **Most bases check nothing; some carry a net** (a finite number, a date range, an email format, a page size). The library docs list what each base checks. Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
+- **A base checks only its own net, and some check nothing.** A string, an integer, a bool or a time base checks nothing; the others carry a net (a finite number, a date range, a UUID that is not empty, an email or a JSON format, a page size above zero). The library docs list what each base checks. Policy (not empty, a range, a format, a closed list) lives in the derived VO's validator.
 
 ### A composite value object
 

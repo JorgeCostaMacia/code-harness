@@ -20,8 +20,8 @@ Message-driven systems fail in ways synchronous ones don't: messages arrive twic
 
 ## Commands and events — [canon: Hohpe & Woolf]
 
-- A **command** asks one service to do something (`PedidosExtract`). It has one handler and an imperative name, and the service can refuse it.
-- An **event** states that something happened (`PedidosLoaded`): any number of subscribers, named in the past tense, nobody can veto it.
+- A **command** asks one service to do something (`PedidosExtractCommand`). It has one handler and an imperative name, and the service can refuse it.
+- An **event** states that something happened (`PedidosLoadedEvent`): any number of subscribers, named in the past tense, nobody can veto it.
 - A service **owns** the commands it accepts and the events it publishes; it never publishes another service's events.
 
 ## Contracts are the published language — [canon: Evans' Published Language; the route convention is ours]
