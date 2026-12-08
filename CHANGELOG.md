@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.2.1](https://github.com/JorgeCostaMacia/code-harness/compare/v4.2.0...v4.2.1) (2026-12-08)
+
+
+### Fixed
+
+* **ddd-dotnet:** let a layer that only stores keep every value of the type ([#55](https://github.com/JorgeCostaMacia/code-harness/issues/55)) ([a6a3326](https://github.com/JorgeCostaMacia/code-harness/commit/a6a33262888d4781a9b2c886d4565d962127f4e1))
+
 ## [4.2.0](https://github.com/JorgeCostaMacia/code-harness/compare/v4.1.0...v4.2.0) (2026-12-08)
 
 
