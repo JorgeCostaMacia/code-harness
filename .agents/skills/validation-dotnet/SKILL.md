@@ -73,7 +73,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 ## Writing the rules
 
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so an empty value may report two failures (`NotEmpty` and the `Must`) — accepted. Other validators can include a validator, so it must not decide how a chain it is part of stops.
-- **A base validator checks only its own net, and some check nothing.** A string base accepts an empty string, an integer base any integer; the others carry a net (a finite number, a date range, a UUID that is not empty, an email or a JSON format, a page size above zero). The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
+- **A primitive base validator accepts every value of its type, and a base with a meaning checks that meaning.** A string base accepts an empty string, a date base `0001-01-01` and a UUID base an empty UUID; a float or a double base only a finite number. An email, JSON or paging base checks its format or its bound. The library's docs list what each base checks. A policy (not empty, a range, a closed list) lives in the validator of the thing that has it. Never assume it from the base.
 - **Bounds are literals in the rule**, never a public constant to clamp against, and two tests either side pin them.
 - **Messages**: a custom check names its rule and says what it expected:
 
