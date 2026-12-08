@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.1.0](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.2...v4.1.0) (2026-12-08)
+
+
+### Added
+
+* **bus:** add the RabbitMQ skill and match the skills to the libraries ([#50](https://github.com/JorgeCostaMacia/code-harness/issues/50)) ([ae2db37](https://github.com/JorgeCostaMacia/code-harness/commit/ae2db375267a192f117c975471fc34a9c3a27c62))
+
 ## [4.0.2](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.1...v4.0.2) (2026-12-03)
 
 
