@@ -9,7 +9,7 @@
       "name": "principles",
       "source": "./.agents/skills",
       "description": "Stack-agnostic engineering principles: SOLID and simple design, clean architecture with hexagonal boundaries, tactical DDD, testing and the TDD loop, logging, and asynchronous messaging.",
-      "version": "4.2.1",
+      "version": "4.2.2",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
@@ -28,7 +28,7 @@
       "name": "dotnet",
       "source": "./.agents/skills",
       "description": "The .NET realization of the principles: build, versioning and restore, the C# code style enforced as build errors, clean architecture, DDD building blocks and validation, testing, logging with Serilog, and EF Core on PostgreSQL.",
-      "version": "4.2.1",
+      "version": "4.2.2",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
@@ -53,7 +53,7 @@
       "name": "bus",
       "source": "./.agents/skills",
       "description": "The .NET realization of the messaging principles with the JorgeCostaMacia.Bus family and its Kafka and RabbitMQ transports.",
-      "version": "4.2.1",
+      "version": "4.2.2",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"
@@ -72,7 +72,7 @@
       "name": "node",
       "source": "./.agents/skills",
       "description": "The Node.js realization of the principles: the build with pnpm and supply-chain hardening, the TypeScript code style (Prettier, ESLint, strict types), testing with Vitest and Playwright, and Astro sites.",
-      "version": "4.2.1",
+      "version": "4.2.2",
       "author": {
         "name": "Jorge Costa Maciá",
         "email": "costamaciajorge@gmail.com"

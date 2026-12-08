@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.2.2](https://github.com/JorgeCostaMacia/code-harness/compare/v4.2.1...v4.2.2) (2026-12-08)
+
+
+### Fixed
+
+* **logging-dotnet:** drop the RequestCrash exception, as http-dotnet 7.0.0 logs RequestFail by level ([#57](https://github.com/JorgeCostaMacia/code-harness/issues/57)) ([fc5f91d](https://github.com/JorgeCostaMacia/code-harness/commit/fc5f91d38fe6815205b32d256b0d069a8fb6bdfa))
+
 ## [4.2.1](https://github.com/JorgeCostaMacia/code-harness/compare/v4.2.0...v4.2.1) (2026-12-08)
 
 
