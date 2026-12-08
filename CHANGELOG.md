@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.2.0](https://github.com/JorgeCostaMacia/code-harness/compare/v4.1.0...v4.2.0) (2026-12-08)
+
+
+### Added
+
+* **testing-dotnet:** give every test on real infrastructure a timeout ([#53](https://github.com/JorgeCostaMacia/code-harness/issues/53)) ([cdbbc3d](https://github.com/JorgeCostaMacia/code-harness/commit/cdbbc3d4093fda29f312cdc993c574b20d3f9c61))
+
 ## [4.1.0](https://github.com/JorgeCostaMacia/code-harness/compare/v4.0.2...v4.1.0) (2026-12-08)
 
 
