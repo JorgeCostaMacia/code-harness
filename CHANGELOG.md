@@ -2,6 +2,22 @@
 
 Every released version, newest first. Each entry starts with what someone who installs these skills has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 2.3.0, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [4.2.3](https://github.com/JorgeCostaMacia/code-harness/compare/v4.2.2...v4.2.3) (2026-12-09)
+
+
+### Fixed
+
+* **build-dotnet:** pin the lowest house-library version in a library ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **bus-dotnet:** state the route shape, what context.Transport carries and the schema of WithPostgresDefaults ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **bus-kafka-dotnet:** keep the description under 1,024 characters ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **bus-rabbitmq-dotnet:** describe the prefetch as a buffer and the instances as the parallelism ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **code-style-dotnet:** name the forms that the collection-expression grep misses ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **ddd-dotnet:** build the aggregate's validator from the validators it receives ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **logging-dotnet:** show IDiagnosticContext for a property on the request line ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **logging:** the code that drives the work writes the success line ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **testing-dotnet:** name the framework xUnit v4 everywhere ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+* **validation-dotnet:** give a closed list its error code ([8e65540](https://github.com/JorgeCostaMacia/code-harness/commit/8e6554045a5c5935e72d7507d92e5bf460153eb9))
+
 ## [4.2.2](https://github.com/JorgeCostaMacia/code-harness/compare/v4.2.1...v4.2.2) (2026-12-08)
 
 
