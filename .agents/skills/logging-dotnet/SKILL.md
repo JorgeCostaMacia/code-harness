@@ -57,7 +57,8 @@ It reads at a glance, and a generated handler stays uniform with every other.
 ```csharp
 private static IDisposable PushProperties(
     UserLoadRequest request,
-    Guid correlationId)
+    Guid correlationId
+)
     => LogContext.Push(
         new PropertyEnricher("AggregateId", request.AggregateId),
         new PropertyEnricher("CorrelationId", correlationId),
@@ -120,7 +121,7 @@ app.UseEnrichAuthenticationMiddleware();                        // pushes the au
 app.UseAuthorization();
 ```
 
-**The request log wraps the exception handler and authorization**. Then it logs a failed request with the status it really got (400, 500), and it logs a refused one (401, 403) too. If the request log is inside the exception handler, it logs every failure as a 500. The request log carries the status and the properties that the middlewares pushed around it; what an endpoint pushes in its own scope does not reach it. So the use case writes its own success line (see `logging`).
+**The request log wraps the exception handler and authorization**. Then it logs a failed request with the status it really got (400, 500), and it logs a refused one (401, 403) too. If the request log is inside the exception handler, it logs every failure as a 500. The request log carries the status and the properties that the middlewares pushed around it; what an endpoint pushes in its own scope does not reach it. So the endpoint writes its own success line (see `logging`). A middleware after the request log that must put a property on the request line too sets it on Serilog's `IDiagnosticContext` as well as in the `LogContext` (`IDiagnosticContext.Set("Tenant", tenant)`); the README of `JorgeCostaMacia.Http.Serilog` shows it.
 
 - **Forwarded headers come first** when the host is behind a proxy that terminates TLS (`JorgeCostaMacia.Http.ForwardedHeaders`). Then the request log records the client's address and scheme, not the proxy's. The defaults trust only the loopback and Docker's default bridge; a proxy at another address goes in `KnownProxies`.
 - **The request body goes only to a private log store**, like every payload (see `logging`). The HTTP logging library logs no header but `User-Agent` and `X-Request-ID`, so `Authorization` and `Cookie` never reach a line. It reads a text body only, up to 1 MB, and masks a secret **by its field name** (a name with `password`, `secret`, `token`, `apikey`, `authorization`, `credential`…) in a JSON body, a form body and the query string. An XML or plain-text body is logged as it is. So a secret field of a request has a name that the masker knows, and an endpoint that takes a secret in XML or plain text keeps its body out of the log.

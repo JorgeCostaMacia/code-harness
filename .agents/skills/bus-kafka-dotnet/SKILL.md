@@ -3,21 +3,18 @@ name: bus-kafka-dotnet
 description: >-
   How the services use the Kafka transport of the JorgeCostaMacia.Bus family
   — the decisions on top of the library (see `bus-dotnet` for what every
-  transport shares). Use when configuring a Kafka consumer or producer (the
-  Bus:Consumer and Bus:Producer settings, AutoOffsetReset, BootstrapServers,
-  SASL credentials, the security protocol, GroupInstanceId), writing or
-  running the Admin console that creates the topics, naming topics, choosing
-  or changing partitions, touching consumer groups or their offsets,
-  thinking about message keys or ordering on Kafka, deploying a Kafka
-  service, or reading and replaying parked messages. It encodes: the topic
-  is the route with the contracts' major, topics and partitions declared in
-  the Admin console of the contracts repository, a count change as the
-  person's choice, no message key on purpose, the consumer group as a stable
-  contract named after the handler, where a new group starts, parked
-  messages in .error and .fault, one broker user per service plus one admin
-  user, the security protocol from each environment's configuration
-  (SaslSsl in production), the deploy rules, and a stop to ask before
-  anything moves topics, groups or offsets.
+  transport shares). Use when configuring a Kafka consumer or producer,
+  writing or running the Admin console that creates the topics, naming topics, choosing or changing
+  partitions, touching consumer groups or their offsets, thinking about
+  message keys or ordering on Kafka, deploying a Kafka service, or reading
+  and replaying parked messages. It encodes: the topic is the route,
+  topics and partitions declared in the Admin console of the contracts
+  repository, a count change as the person's choice, no message key on
+  purpose, the consumer group as a stable contract named after the handler,
+  where a new group starts, parked messages in .error and .fault, one
+  broker user per service plus one admin user, the security protocol from
+  each environment's configuration, the deploy rules, and a stop to ask
+  before anything moves topics, groups or offsets.
 ---
 
 # The bus on Kafka — how we use it
@@ -26,7 +23,7 @@ The decisions the services make on top of `JorgeCostaMacia.Bus.Kafka`. How the l
 
 ## Topics
 
-- **A topic is a route**: `<service>.v{major}.<module>.<action>.{command|event}`, the module in kebab case. The major is read from the contracts assembly. The contracts package's own `<Module>BusPresentationContext` (namespace `<Service>.Contracts.<Module>.Presentation`, not the service's type of the same name) builds the base route with `typeof(<Module>BusPresentationContext).Assembly.GetName().Version?.Major`. So it is the contracts package's major, never the service's, and moves only with it.
+- **A topic is a route**, with the contracts package's major in it (the shape and where the major comes from are in `bus-dotnet`, under *Routes and the maps*).
 - **The services create no topics.** The contracts repository holds an Admin console in `src/`, not packed, with one file per context in `Contexts/`. Each context declares its topics with the contracts' routes, a partition count and `park`. `Program.cs` calls `AdminContext.ProvisionTopics(configuration, logger, admin => ...)`. The contracts' pipeline runs it before the services deploy. The contracts carry only the routes, which the producer map uses too; the counts live in the console.
 - **Declare `park: true` for each topic that a service consumes**, so that the `.error` and `.fault` topics exist before the first park. They take the broker's default partition count.
 - **Partitions are the unit of parallelism**, declared per context as two literals — events and commands. A command that fans out into many (one per page) needs as many command partitions as the consumers that share them. A context whose commands don't fan out can keep fewer.

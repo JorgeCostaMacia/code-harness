@@ -45,8 +45,8 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
         RuleFor(v => v.Email)                   // a part: its own validator's rules
             .SetValidator(email);
 
-        RuleFor(v => v.Total)                   // this validator's own rule
-            .GreaterThanOrEqualTo(0);
+        RuleFor(v => v.Id)                      // this validator's own rule: the identity, not a value object
+            .NotEmpty();
     }
 
     // The self-contained assembly: chains the OTHER validators' Create() —
@@ -56,7 +56,8 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
     // Failures raise the thing's OWN exception, never a generic one.
     protected override void RaiseValidationException(
         ValidationContext<Factura> context,
-        ValidationResult result)
+        ValidationResult result
+    )
         => throw new FacturaValidationException(result.Errors);
 }
 ```
@@ -65,7 +66,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
 - **Ctor receives ingredients; `Create` fabricates complete.** A validator with nothing to compose keeps a parameterless ctor and a trivial `Create() => new XValidator();`.
 - **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`. That exception is *not* the domain's shared base, which is the one a bus retry policy excludes. So a malformed message would climb the whole retry ladder, and the bus would not park it.
 - **Compose, don't repeat**: `SetValidator` brings a part's rules under its property (an optional part adds `.When(v => v.Part is not null)`). `Include` brings a validator hierarchy's rules onto the same object, such as a derived type that includes its base's. The documentation only promises `Include` for the same type. Across the hierarchy, it works through `IValidator<in T>`'s contravariance, and the suites pin it. Cross-field rules are the composing validator's own.
-- One `ValidateAndThrow` reports **every** failure with its property path (`Email.Value`, `Total`) in one exception — the full report `ddd` asks for. The pattern recurses through any depth of parts.
+- One `ValidateAndThrow` reports **every** failure with its property path (`Email.Value`, `Id`) in one exception — the full report `ddd` asks for. The pattern recurses through any depth of parts.
 - **Per-call, no caching**: each validation builds a new validator (`XValidator.Create().ValidateAndThrow(x)`). Construction costs a few gen0 allocations, because FluentValidation caches compiled accessors globally. So a cached static instance is at most a later optimization, and only when a profiler shows the need. Never cache a validator with a bound on "now". The validator evaluates that bound when its constructor runs, and a cached one would freeze it at process start.
 - Lambda style: **`v =>`** (nested scopes `v2`), not `value =>`. Explicit types throughout: `new XValidator(...)`, never `new(...)`.
 - No `new` modifier on a validator's `Create` (validators don't inherit each other; they `Include`).
@@ -84,7 +85,7 @@ internal sealed class FacturaValidator : AbstractValidator<Factura>
       .WithMessage("{PropertyName} must be an email");
   ```
 
-  A closed list needs no code: `.Must(_types.Contains).WithMessage("{PropertyName} must be one of " + string.Join(", ", _types))`. Built-in rules (`NotEmpty`, `LessThan`…) keep FluentValidation's own messages. FluentValidation writes them in the server's UI culture, so the host fixes the language once at startup: `ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("en");`.
+  A closed list names its rule the same way: `.Must(_types.Contains).WithErrorCode("<Rule>Validator").WithMessage("{PropertyName} must be one of " + string.Join(", ", _types))`. Built-in rules (`NotEmpty`, `LessThan`…) keep FluentValidation's own messages. FluentValidation writes them in the server's UI culture, so the host fixes the language once at startup: `ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("en");`.
 
 ## The ValidationException
 

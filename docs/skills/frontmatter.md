@@ -6,7 +6,7 @@ Every `SKILL.md` starts with a YAML frontmatter that holds `name`, `description`
 ---
 name: testing-dotnet
 description: >-
-  The .NET realization of the testing principles: xUnit v3 on
+  The .NET realization of the testing principles: xUnit v4 on
   Microsoft.Testing.Platform, the test project layout, and running the suites.
   Use when writing or reviewing .NET tests.
 ---

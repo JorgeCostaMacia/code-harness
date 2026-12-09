@@ -11,10 +11,10 @@ description: >-
   exchange per command and a fanout per event, one queue per handler or
   subscriber named after its route, the topology declared by the services
   at startup, commands sent mandatory so their consumer deploys first,
-  events dropped while nobody subscribes, prefetch as the parallelism, park
-  queues born on the first failure, one broker user per service, TLS from
-  each environment's configuration, and a stop to ask before anything moves
-  or deletes queues or messages.
+  events dropped while nobody subscribes, the prefetch as a buffer and the
+  instances as the parallelism, park queues born on the first failure, one
+  broker user per service, TLS from each environment's configuration, and a
+  stop to ask before anything moves or deletes queues or messages.
 ---
 
 # The bus on RabbitMQ — how we use it
@@ -23,7 +23,7 @@ The decisions the services make on top of `JorgeCostaMacia.Bus.RabbitMQ`. How th
 
 ## Exchanges and queues
 
-- **An exchange is a route**: a command's route names a `direct` exchange, an event's route a `fanout` exchange. The route carries the contracts package's major, as on every transport (see `bus-dotnet`).
+- **An exchange is a route**: a command's route names a `direct` exchange, an event's route a `fanout` exchange. The route carries the contracts package's major, as on every transport (see `bus-dotnet`, under *Routes and the maps*).
 - **A queue is named after its handler's or its subscriber's route** (`{command route}.handler`, `{…}.on.{event route}.subscriber`). The service passes that name when it registers the handler; the library does not derive it. The queue is durable and bound to its exchange. Each subscriber has its own queue, so the fanout gives every subscriber a copy of every event. The queue name is a **stable contract**: a renamed route declares a new, empty queue, and the old queue keeps its messages with nobody to read them.
 - **The services declare their own topology at startup.** The producer declares every exchange that it maps, and each consumer declares its exchange and its queue. Every declare is idempotent. There is no Admin console and no topology step in a pipeline.
 - **Stop and ask before a change that moves queues.** A new contracts major or a renamed route (a module's, a handler's, a subscriber's) declares new exchanges and queues. Messages left on the old queues stay there unread. Let the old consumers drain them before the move, then delete the old queues, or accept the loss. Tell the person what the change moves and let them decide; never make it as a side effect of another change.
@@ -36,9 +36,9 @@ The decisions the services make on top of `JorgeCostaMacia.Bus.RabbitMQ`. How th
 
 ## Prefetch and parallelism
 
-- Each handler takes a `prefetchCount`: the most deliveries its queue hands over at once without an ack. The default is `10`. It plays the role that partitions play on Kafka.
+- Each handler takes a `prefetchCount`: the most deliveries its queue hands over to one instance without an ack, `10` by default. It is a buffer, not parallelism: an instance handles one delivery of a handler at a time.
 - Raise it for fast handlers with much traffic. Lower it to `1` for slow or heavy handlers, so that one instance does not hold messages that another instance could handle.
-- More instances of a service share each queue, and the broker spreads the deliveries across them. A prefetch above `1` or more than one instance mixes the order: the consumer defends the order with the version in the data (see `messaging`).
+- **The parallelism is the number of instances.** More instances of a service share each queue, and the broker spreads the deliveries across them. More than one instance mixes the order, and so does a retry: the consumer defends the order with the version in the data (see `messaging`).
 
 ## Parked messages
 
