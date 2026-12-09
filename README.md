@@ -39,7 +39,7 @@ The tooling for how agents work (git, pull requests, plans, guards, writing rule
 | [clean-architecture-dotnet](.agents/skills/clean-architecture-dotnet/SKILL.md) | You create or change the structure of a .NET service: its modules, projects, host and composition. |
 | [ddd-dotnet](.agents/skills/ddd-dotnet/SKILL.md) | You write .NET domain types on the JorgeCostaMacia.DDD base types: value objects, aggregates, exceptions and events. |
 | [validation-dotnet](.agents/skills/validation-dotnet/SKILL.md) | You validate input or domain rules in .NET with FluentValidation. |
-| [testing-dotnet](.agents/skills/testing-dotnet/SKILL.md) | You write or run .NET tests with xUnit v3, Testcontainers or WebApplicationFactory. |
+| [testing-dotnet](.agents/skills/testing-dotnet/SKILL.md) | You write or run .NET tests with xUnit v4, Testcontainers or WebApplicationFactory. |
 | [logging-dotnet](.agents/skills/logging-dotnet/SKILL.md) | You log from .NET code with Serilog. |
 | [efcore-dotnet](.agents/skills/efcore-dotnet/SKILL.md) | You map or query a store with EF Core, whatever the provider. |
 | [efcore-postgres-dotnet](.agents/skills/efcore-postgres-dotnet/SKILL.md) | You use EF Core on PostgreSQL: concurrency, dates, precision, schemas and indexes. |

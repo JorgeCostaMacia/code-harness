@@ -75,6 +75,7 @@ private static new string Convert(string value) => value ?? throw new ArgumentNu
 private static new DateTime Convert(DateTime value)
 {
     DateTime utc = DateTimeUtcValueObject.Convert(value);
+
     return new DateTime(utc.Ticks - (utc.Ticks % TimeSpan.TicksPerMicrosecond), DateTimeKind.Utc);
 }
 ```
@@ -107,7 +108,8 @@ internal sealed class Pedidos : Aggregate
     public Pedidos(                                        // hydration
         long id,
         PedidosReferencia? referencia,
-        PedidosUrgente urgente)
+        PedidosUrgente urgente
+    )
     {
         Id = id;
         Referencia = referencia;
@@ -118,7 +120,8 @@ internal sealed class Pedidos : Aggregate
     public static Pedidos From(
         long id,
         long? referencia,
-        bool urgente)
+        bool urgente
+    )
         => new Pedidos(
             id,
             PedidosReferencia.FromOrNull(referencia),
@@ -128,7 +131,8 @@ internal sealed class Pedidos : Aggregate
     public static Pedidos Create(
         long id,
         long? referencia,
-        bool urgente)
+        bool urgente
+    )
     {
         Pedidos aggregate = From(
             id,
@@ -153,23 +157,34 @@ Every value object and every aggregate has its own `<X>Validator` and `<X>Valida
 
 - **The type builds its validator with `Create()` and never resolves it from DI.** A type validates inside its own static `Create`, where there is no container. Its rules are pure, so there is nothing to inject. `XValidator.Create()` assembles the whole chain, and the type reaches it through one `private void Validate() => XValidator.Create().ValidateAndThrow(this);`.
 - **Only `Create` validates.** `From` and the hydration constructor never validate. `From` builds a composite from unvalidated parts, and the hydration of N rows must not validate them again.
-- **A value object's validator `Include`s its base's** (`Include(DateTimeUtcValueObjectValidator.Create())` through the constructor) and adds the field's own rule, so the base's type checks always run. Its exception derives the base's (`DateTimeValueObjectValidationException`…).
+- **A value object's validator `Include`s its base's**: its constructor receives the base's validator and `Include`s it, its `Create()` passes `DateTimeUtcValueObjectValidator.Create()`, and it adds the field's own rule. So the base's type checks always run. Its exception derives the base's (`DateTimeValueObjectValidationException`…).
 - **The aggregate's validator composes its parts**: one `SetValidator` per value-object property, one rule per field that is not a value object (the identity: `RuleFor(v => v.Id).NotEmpty()`), plus the aggregate's own cross-field rules. For an optional property, the rule selects `v.Part!` and guards it with `.When(v => v.Part is not null)`. One `ValidateAndThrow` in `Create` reports every failure, with its property path, in one `<X>ValidationException`.
 
   ```csharp
-  // in PedidosValidator's constructor
-  PedidosReferenciaValidator referencia = PedidosReferenciaValidator.Create();
+  // PedidosValidator: the constructor receives the parts' validators, Create() assembles them
+  public PedidosValidator(
+      IValidator<PedidosReferencia> referencia,
+      IValidator<PedidosUrgente> urgente
+  )
+  {
+      RuleFor(v => v.Id)                         // the identity, not a value object
+          .NotEmpty();
 
-  RuleFor(v => v.Referencia!)
-      .SetValidator(referencia)
-      .When(v => v.Referencia is not null);
+      RuleFor(v => v.Referencia!)
+          .SetValidator(referencia)
+          .When(v => v.Referencia is not null);
 
-  RuleFor(v => v.Urgente)
-      .SetValidator(PedidosUrgenteValidator.Create());
+      RuleFor(v => v.Urgente)
+          .SetValidator(urgente);
 
-  RuleFor(v => v.Referencia)                   // the aggregate's own cross-field rule
-      .NotNull()
-      .When(v => v.Urgente.Value);
+      RuleFor(v => v.Referencia)                 // the aggregate's own cross-field rule
+          .NotNull()
+          .When(v => v.Urgente.Value);
+  }
+
+  public static PedidosValidator Create() => new PedidosValidator(
+      PedidosReferenciaValidator.Create(),
+      PedidosUrgenteValidator.Create());
   ```
 
 - **Which layer holds a content rule** follows `ddd`. In a layer that only stores what arrives, a payload VO derives the base of its primitive (a string, a number, a date, a UUID), never a base with a meaning (an email, a JSON, a URI), and its validator only `Include`s that base's. So the layer stores every value of the type that arrives, `0001-01-01` and an empty UUID included. The field's rule, such as a date range, a length or a format, lives in the VO of the layer that owns the content. The storing layer's own rules are on its identity (not empty) and its own metadata.

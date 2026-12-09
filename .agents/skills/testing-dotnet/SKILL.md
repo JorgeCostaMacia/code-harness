@@ -3,7 +3,7 @@ name: testing-dotnet
 description: >-
   The .NET realization of the testing principles (see the `testing` skill for
   the why). Use when creating or reviewing .NET test projects or tests:
-  xUnit v3 on Microsoft.Testing.Platform, test project layout and shared
+  xUnit v4 on Microsoft.Testing.Platform, test project layout and shared
   test props, InternalsVisibleTo, test naming, cancellation tokens in tests
   (xUnit1051), Testcontainers fixtures, collections and timeouts, building the test
   database from the repository's own scripts, test-data helpers, the host

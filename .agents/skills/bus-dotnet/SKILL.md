@@ -75,7 +75,8 @@ internal sealed class PedidosExtractCommandHandler : CommandHandler<PedidosExtra
 {
     public override async Task Handle(
         CommandContext<PedidosExtractCommand> context,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         List<Command> commands = await _extractService.Extract(
             context.Message.Date,
@@ -93,7 +94,7 @@ internal sealed class PedidosExtractCommandHandler : CommandHandler<PedidosExtra
 
 - `internal sealed`, in `Presentation/Bus/`, constructor-injected with its use-case service(s), `IBus` and `ILogger<T>`.
 - **Thin**: unpack `context.Message` into the service's own parameters; never pass the message into Application. Call the service with the **live token**. Then `Send` / `Publish` what it returned, and log. No rule, no try/catch, no retry: a failure propagates to the bus.
-- **Send and publish with `context.Transport`** — it carries the incoming envelope, so what the handler causes inherits its correlation.
+- **Send and publish with `context.Transport`**: it continues the conversation of the incoming message (its conversation id and its origin), so what the handler causes belongs to it. The `AggregateCorrelationId` travels in the message itself: the handler passes it to the service, which stamps it on what it returns.
 - An event subscriber has the same shape (`EventSubscriber<T>`, `EventContext<T>`). Its name tells what it does and what it listens to: `<Module><Action>On<Source><Module><Event>EventSubscriber`.
 
 ## Retries
@@ -113,11 +114,12 @@ ImmutableList<Type> exclude = ImmutableList.Create(typeof(ValidationException));
 
 - **`ValidationException` (the shared base, `JorgeCostaMacia.DDD.Exception`'s) is always excluded**: the bus parks a malformed message at once and never retries it. A validator must override `RaiseValidationException` to throw it (see `validation-dotnet`); FluentValidation's own exception is not that base and climbs the ladder. A concurrency failure is *not* excluded — the retry re-decides against the current state. A consumer whose write is not idempotent also excludes the `ExistException` a retry cannot change (see `messaging`).
 - A step of `TimeSpan.Zero` sends a copy of the message again at once, to the tail of its topic or queue, with the retry count one higher; other messages can come before it. For an event, the copy is for the failing subscriber only. A positive step is **scheduled** through the retry store.
-- **The retry store is Quartz**: `AddQuartz(q => q.WithPostgresDefaults(<scheduler>, <connection name>, <table prefix>))` plus `AddRetryContext()` from `JorgeCostaMacia.Bus.<Transport>.Retry.Quartz`. `WithPostgresDefaults` comes from `JorgeCostaMacia.Quartz`. `AddRetryContext()` without `AddQuartz` fails the host start. Every service that schedules retries shares one scheduler name and one store. A service **only schedules** retries: it never adds `AddQuartzHostedService`. Without a retry store, the bus cannot schedule a delayed retry and parks the message as terminal.
+- **The retry store is Quartz**: `AddQuartz(q => q.WithPostgresDefaults(<scheduler>, <connection name>, <schema>))`, the last argument the schema of the store's tables, plus `AddRetryContext()` from `JorgeCostaMacia.Bus.<Transport>.Retry.Quartz`. `WithPostgresDefaults` comes from `JorgeCostaMacia.Quartz`. `AddRetryContext()` without `AddQuartz` fails the host start. Every service that schedules retries shares one scheduler name and one store. A service **only schedules** retries: it never adds `AddQuartzHostedService`. Without a retry store, the bus cannot schedule a delayed retry and parks the message as terminal.
 - **A separate jobs worker**, on the same scheduler and store, starts the scheduler and fires the retries. So a deploy of a service never changes who runs the retries. The worker sends the messages again, so it registers `AddBusContext` with a producer and its broker user may write to every topic or exchange that it retries. It adds `AddQuartzHostedService(o => o.WaitForJobsToComplete = true)`: else a stop closes the store under a running retry, the retry's job is not deleted, and the next fire sends the retry again. A retry that still fails after its last attempt stays in the store as a job with no trigger: that is the dead-letter of the retry store, apart from the transport's parked messages (the transport's Retry.Quartz README tells how to find and fire it again).
 
 ## Routes and the maps
 
+- **A route is `<service>.v{major}.<module>.<action>.{command|event}`**, the module in kebab case, and it names the topic or the exchange on every transport. The major is the contracts package's, never the service's: the contracts package's own `<Module>BusPresentationContext` (namespace `<Service>.Contracts.<Module>.Presentation`, not the service's type of the same name) builds the base route with `typeof(<Module>BusPresentationContext).Assembly.GetName().Version?.Major`, so the route moves only with that major.
 - **Declare the routes once, in the contracts package**, as `static readonly string`s: a base per module, then its events and its commands. The public `<Module>Context` re-exposes them as `Bus<Module><Message>Route`. The runtime derives its own: a handler is `{command route}.handler`, a subscriber `{base handler route}.on.{source event route}.subscriber`. A route with no message behind it (a `load.command` that only anchors subscribers) is kept: removing it renames the subscribers' routes.
 - **Two maps, composed in the host's `AddBusContext(configuration, producer, consumer)`**:
   - **producer** — the service's own contracts maps **first**, then those of every service it consumes;
